@@ -1,0 +1,17 @@
+
+# Environment
+.env
+
+# Composer dependencies
+/vendor/
+
+# Logs
+/logs/*.log
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db

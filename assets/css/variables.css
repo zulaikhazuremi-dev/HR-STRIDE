@@ -1,0 +1,66 @@
+
+:root {
+    /* ==============================
+       HR STRIDE - COLOR SYSTEM
+    ============================== */
+
+    --stride-primary: #173F68;
+    --stride-primary-dark: #123454;
+    --stride-primary-light: #D9E7F2;
+
+    --stride-secondary: #6C757D;
+
+    --stride-success: #198754;
+    --stride-warning: #FFC107;
+    --stride-danger: #DC3545;
+    --stride-info: #0DCAF0;
+
+    /* Background */
+    --stride-bg: #F1F5F7;
+    --stride-surface: #FFFFFF;
+    --stride-sidebar: #173F68;
+
+    /* Text */
+    --stride-text: #212529;
+    --stride-text-muted: #777777;
+    --stride-text-light: #FFFFFF;
+
+    /* Border */
+    --stride-border: #DEE2E6;
+
+    /* ==============================
+       TYPOGRAPHY
+    ============================== */
+
+    --stride-font-family: 'Segoe UI', Arial, sans-serif;
+
+    --stride-font-size-sm: 0.875rem;
+    --stride-font-size-base: 1rem;
+    --stride-font-size-lg: 1.125rem;
+    --stride-font-size-title: 1.5rem;
+
+    /* ==============================
+       SPACING
+    ============================== */
+
+    --stride-spacing-xs: 4px;
+    --stride-spacing-sm: 8px;
+    --stride-spacing-md: 16px;
+    --stride-spacing-lg: 24px;
+    --stride-spacing-xl: 32px;
+
+    /* ==============================
+       BORDER RADIUS
+    ============================== */
+
+    --stride-radius-sm: 4px;
+    --stride-radius-md: 8px;
+    --stride-radius-lg: 12px;
+
+    /* ==============================
+       SHADOW
+    ============================== */
+
+    --stride-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.08);
+}

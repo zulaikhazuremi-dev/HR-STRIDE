@@ -1,0 +1,298 @@
+
+/* =========================================
+   HR STRIDE - REUSABLE COMPONENTS
+========================================= */
+
+
+/* =========================================
+   1. BUTTONS
+========================================= */
+
+.btn-stride {
+    background-color: var(--stride-primary);
+    color: #FFFFFF;
+    border: 1px solid var(--stride-primary);
+    border-radius: var(--stride-radius-md);
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.btn-stride:hover {
+    background-color: var(--stride-primary-dark);
+    border-color: var(--stride-primary-dark);
+    color: #FFFFFF;
+}
+
+.btn-stride-outline {
+    background-color: transparent;
+    color: var(--stride-primary);
+    border: 1px solid var(--stride-primary);
+    border-radius: var(--stride-radius-md);
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn-stride-outline:hover {
+    background-color: var(--stride-primary);
+    color: #FFFFFF;
+}
+
+.btn-stride-success {
+    background-color: var(--stride-success);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--stride-radius-md);
+    padding: 8px 16px;
+}
+
+.btn-stride-danger {
+    background-color: var(--stride-danger);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--stride-radius-md);
+    padding: 8px 16px;
+}
+
+
+/* =========================================
+   2. CARDS
+========================================= */
+
+.stride-card {
+    background-color: var(--stride-surface);
+    border: 1px solid var(--stride-border);
+    border-radius: var(--stride-radius-lg);
+    box-shadow: var(--stride-shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.stride-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+
+    border-bottom: 1px solid var(--stride-border);
+}
+
+.stride-card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--stride-text);
+    margin: 0;
+}
+
+.stride-card-body {
+    padding: 0;
+}
+
+
+/* =========================================
+   3. FORM ELEMENTS
+========================================= */
+
+.stride-form-group {
+    margin-bottom: 18px;
+}
+
+.stride-form-label {
+    display: block;
+    margin-bottom: 7px;
+
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--stride-text);
+}
+
+.stride-form-control {
+    display: block;
+    width: 100%;
+
+    min-height: 40px;
+    padding: 8px 12px;
+
+    font-size: 14px;
+    color: var(--stride-text);
+
+    background-color: #FFFFFF;
+    border: 1px solid var(--stride-border);
+    border-radius: var(--stride-radius-md);
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.stride-form-control:focus {
+    outline: none;
+    border-color: var(--stride-primary);
+    box-shadow: 0 0 0 3px rgba(23, 63, 104, 0.12);
+}
+
+.stride-form-control::placeholder {
+    color: #ADB5BD;
+}
+
+.stride-form-help {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--stride-text-muted);
+}
+
+.stride-required {
+    color: var(--stride-danger);
+}
+
+
+/* =========================================
+   4. TABLES
+========================================= */
+
+.stride-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background-color: #FFFFFF;
+    border-radius: var(--stride-radius-md);
+}
+
+.stride-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.stride-table thead th {
+    background-color: var(--stride-primary-light);
+    color: var(--stride-primary);
+
+    font-weight: 700;
+    text-align: left;
+
+    padding: 13px 15px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--stride-border);
+}
+
+.stride-table tbody td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--stride-border);
+    vertical-align: middle;
+}
+
+.stride-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+.stride-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =========================================
+   5. STATUS BADGES
+========================================= */
+
+.stride-badge {
+    display: inline-block;
+    padding: 5px 10px;
+
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.stride-badge-success {
+    background-color: #D1E7DD;
+    color: #0F5132;
+}
+
+.stride-badge-warning {
+    background-color: #FFF3CD;
+    color: #664D03;
+}
+
+.stride-badge-danger {
+    background-color: #F8D7DA;
+    color: #842029;
+}
+
+.stride-badge-info {
+    background-color: #CFF4FC;
+    color: #055160;
+}
+
+.stride-badge-secondary {
+    background-color: #E2E3E5;
+    color: #41464B;
+}
+
+
+/* =========================================
+   6. ALERTS
+========================================= */
+
+.stride-alert {
+    padding: 12px 16px;
+    margin-bottom: 18px;
+
+    border-radius: var(--stride-radius-md);
+    font-size: 14px;
+    border: 1px solid transparent;
+}
+
+.stride-alert-success {
+    background-color: #D1E7DD;
+    color: #0F5132;
+    border-color: #A3CFBB;
+}
+
+.stride-alert-danger {
+    background-color: #F8D7DA;
+    color: #842029;
+    border-color: #F1AEB5;
+}
+
+.stride-alert-warning {
+    background-color: #FFF3CD;
+    color: #664D03;
+    border-color: #FFE69C;
+}
+
+.stride-alert-info {
+    background-color: #CFF4FC;
+    color: #055160;
+    border-color: #9EEAF9;
+}
+
+
+
+/* =========================================
+   BREADCRUMBS
+========================================= */
+
+.breadcrumb {
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--stride-primary);
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-item.active {
+    color: var(--stride-text-muted);
+}
+

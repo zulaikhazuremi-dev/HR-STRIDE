@@ -1,0 +1,62 @@
+
+/* ==============================
+   GLOBAL RESET
+============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+
+    font-family: var(--stride-font-family);
+    font-size: var(--stride-font-size-base);
+
+    color: var(--stride-text);
+    background-color: var(--stride-bg);
+}
+
+/* ==============================
+   COMMON ELEMENTS
+============================== */
+
+a {
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Page title */
+
+.page-title {
+    font-size: var(--stride-font-size-title);
+    font-weight: 700;
+    margin-bottom: var(--stride-spacing-xs);
+}
+
+.page-subtitle {
+    font-size: var(--stride-font-size-sm);
+    color: var(--stride-text-muted);
+}
+
+/* Main content */
+
+.main-content {
+    min-height: 100vh;
+    background-color: var(--stride-bg);
+}

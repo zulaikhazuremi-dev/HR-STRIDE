@@ -1,0 +1,167 @@
+
+/* =========================================
+   HR STRIDE - RESPONSIVE DESIGN
+========================================= */
+
+
+/* =========================================
+   TABLET (992px and below)
+========================================= */
+
+@media (max-width: 991.98px) {
+
+    .sidebar {
+        width: 230px;
+        min-width: 230px;
+    }
+
+    .page-content {
+        padding: 20px;
+    }
+
+    .top-navbar {
+        padding: 0 20px;
+    }
+
+}
+
+
+/* =========================================
+   MOBILE (768px and below)
+========================================= */
+
+@media (max-width: 767.98px) {
+
+    /* Sidebar */
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+
+        width: 250px;
+        min-width: 250px;
+        height: 100vh;
+
+        z-index: 1050;
+
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    /* Main area */
+
+    .main-area {
+        width: 100%;
+    }
+
+    /* Navbar */
+
+    .top-navbar {
+        height: 55px;
+        min-height: 55px;
+        padding: 0 15px;
+    }
+
+    .navbar-right {
+        gap: 12px;
+    }
+
+    .navbar-user {
+        font-size: 12px;
+    }
+
+    /* Content */
+
+    .page-content {
+        padding: 15px;
+    }
+
+    .page-header h1 {
+        font-size: 20px;
+    }
+
+    /* Cards */
+
+    .stride-card {
+        padding: 15px;
+    }
+
+    .stride-card-header {
+        flex-wrap: wrap;
+    }
+
+}
+
+
+/* =========================================
+   SMALL MOBILE (576px and below)
+========================================= */
+
+@media (max-width: 575.98px) {
+
+    .page-content {
+        padding: 12px;
+    }
+
+    .page-header h1 {
+        font-size: 18px;
+    }
+
+    .stride-card {
+        padding: 12px;
+    }
+
+    .navbar-user .user-role {
+        display: none;
+    }
+
+    /* Buttons */
+
+    .btn-stride,
+    .btn-stride-outline,
+    .btn-stride-success,
+    .btn-stride-danger {
+        font-size: 13px;
+        padding: 7px 11px;
+    }
+
+    /* Tables */
+
+    .stride-table {
+        font-size: 12px;
+    }
+
+    .stride-table thead th,
+    .stride-table tbody td {
+        padding: 9px 10px;
+    }
+
+}
+
+
+
+/* =========================================
+   SIDEBAR OVERLAY - MOBILE
+========================================= */
+
+.sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+
+    .sidebar-overlay.active {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background-color: rgba(0, 0, 0, 0.45);
+    }
+
+}
+

@@ -1,0 +1,15 @@
+
+# Disable directory listing
+Options -Indexes
+
+# Block access to sensitive files
+<FilesMatch "^(\.env|\.env\..*|\.gitignore|composer\.(json|lock))$">
+    Require all denied
+</FilesMatch>
+
+# Protect sensitive folders
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^(config|database|logs|vendor)/ - [F,L]
+</IfModule>
