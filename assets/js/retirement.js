@@ -1,0 +1,160 @@
+// ========================================
+// 1. DIALOG PENGESAHAN PADAM & NOTIFIKASI
+// ========================================
+document.addEventListener("DOMContentLoaded", function () {
+    const deleteDialog = document.getElementById("retirementDeleteDialog");
+    const confirmButton = document.getElementById("confirmRetirementDelete");
+    const successDialog = document.getElementById("retirementSuccessDialog");
+    const flashMessage = document.getElementById("retirementFlash");
+    let pendingForm = null;
+    let pendingTrigger = null;
+
+    if (deleteDialog && confirmButton) {
+        // Tahan penghantaran borang padam dan isi butiran pegawai ke dalam dialog
+        document.querySelectorAll("[data-delete-trigger]").forEach(function (trigger) {
+            const form = trigger.closest("form");
+            if (!form) return;
+
+            form.addEventListener("submit", function (event) {
+                if (form.dataset.confirmed === "true") {
+                    delete form.dataset.confirmed;
+                    return;
+                }
+
+                event.preventDefault();
+                pendingForm = form;
+                pendingTrigger = event.submitter || trigger;
+
+                ["name", "position", "grade", "retirementDate"].forEach(function (field) {
+                    const detail = deleteDialog.querySelector('[data-delete-detail="' + field + '"]');
+                    if (detail) detail.textContent = trigger.dataset[field] || "—";
+                });
+
+                if (typeof deleteDialog.showModal === "function") {
+                    deleteDialog.showModal();
+                } else if (window.confirm("Adakah anda pasti ingin memadam rekod pegawai bersara ini?")) {
+                    form.dataset.confirmed = "true";
+                    form.submit();
+                }
+            });
+        });
+
+        deleteDialog.querySelectorAll("[data-delete-cancel]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                deleteDialog.close();
+                pendingForm = null;
+                pendingTrigger = null;
+            });
+        });
+
+        deleteDialog.addEventListener("cancel", function () {
+            pendingForm = null;
+            pendingTrigger = null;
+        });
+
+        // Hantar borang selepas pengguna mengesahkan padam
+        confirmButton.addEventListener("click", function () {
+            if (!pendingForm) return;
+
+            const form = pendingForm;
+            const trigger = pendingTrigger;
+            pendingForm = null;
+            pendingTrigger = null;
+            deleteDialog.close();
+            form.dataset.confirmed = "true";
+
+            if (typeof form.requestSubmit === "function" && trigger) {
+                form.requestSubmit(trigger);
+            } else {
+                form.submit();
+            }
+        });
+    }
+
+    // Papar dialog kejayaan jika wujud selepas padam rekod
+    if (successDialog) {
+        if (typeof successDialog.showModal === "function") {
+            if (flashMessage) flashMessage.hidden = true;
+            successDialog.showModal();
+        } else if (flashMessage) {
+            flashMessage.hidden = false;
+        }
+    }
+});
+
+// ========================================
+// 2. PRATONTON TARIKH BERSARA (HALAMAN SUNTING)
+// ========================================
+document.addEventListener("DOMContentLoaded", function () {
+    const birthDateInput = document.getElementById("tarikh_lahir");
+    const retirementAgeInput = document.getElementById("umur_bersara");
+    const contractDateInput = document.getElementById("tarikh_bersara_kontrak");
+    const retirementDateInput = document.getElementById("tarikh_bersara_preview");
+    const retirementDateLabel = document.getElementById("retirementDateLabel");
+    const retirementCountdown = document.getElementById("retirementCountdown");
+
+    if (!retirementAgeInput || !contractDateInput || !retirementDateInput) return;
+
+    let monthNames = [];
+    if (retirementDateLabel && retirementDateLabel.dataset.monthNames) {
+        try {
+            monthNames = JSON.parse(retirementDateLabel.dataset.monthNames);
+        } catch (error) {
+            monthNames = [];
+        }
+    }
+
+    function parseLocalDate(value) {
+        if (!value) return null;
+        const parts = value.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatInputDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+    }
+
+    function updateRetirementPreview() {
+        let retirementDate = parseLocalDate(contractDateInput.value);
+
+        if (!retirementDate) {
+            const birthDate = birthDateInput ? parseLocalDate(birthDateInput.value) : null;
+            const age = Number.parseInt(retirementAgeInput.value, 10);
+            if (birthDate && Number.isFinite(age)) {
+                retirementDate = new Date(birthDate.getTime());
+                retirementDate.setFullYear(retirementDate.getFullYear() + age);
+            }
+        }
+
+        if (!retirementDate || Number.isNaN(retirementDate.getTime())) {
+            retirementDateInput.value = "";
+            if (retirementDateLabel) retirementDateLabel.textContent = "—";
+            if (retirementCountdown) retirementCountdown.textContent = "Tarikh bersara belum ditetapkan";
+            return;
+        }
+
+        retirementDateInput.value = formatInputDate(retirementDate);
+        if (retirementDateLabel) {
+            const monthName = monthNames[retirementDate.getMonth()]
+                || new Intl.DateTimeFormat("ms-MY", { month: "long" }).format(retirementDate);
+            retirementDateLabel.textContent = String(retirementDate.getDate()).padStart(2, "0") + " " + monthName + " " + retirementDate.getFullYear();
+        }
+
+        if (retirementCountdown) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const days = Math.round((retirementDate.getTime() - today.getTime()) / 86400000);
+            retirementCountdown.textContent = days >= 0
+                ? new Intl.NumberFormat("ms-MY").format(days) + " hari lagi"
+                : "Telah berlalu " + new Intl.NumberFormat("ms-MY").format(Math.abs(days)) + " hari";
+        }
+    }
+
+    retirementAgeInput.addEventListener("input", updateRetirementPreview);
+    contractDateInput.addEventListener("input", updateRetirementPreview);
+    updateRetirementPreview();
+});

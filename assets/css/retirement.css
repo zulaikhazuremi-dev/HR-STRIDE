@@ -1,0 +1,546 @@
+/* =========================================
+   HR STRIDE - MODUL PEGAWAI BERSARA
+   ========================================= */
+
+
+/* =========================================
+   1. PENAPIS & JADUAL SENARAI
+   ========================================= */
+
+.retirement-filters {
+    display: grid;
+    grid-template-columns: minmax(170px, 1.7fr) repeat(4, minmax(104px, 0.8fr)) auto auto;
+    align-items: center;
+    gap: 9px;
+    padding: 14px 14px 12px;
+}
+
+.retirement-filters .retirement-filter-select {
+    width: 100%;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 9px;
+    font-size: 11px;
+}
+
+.retirement-filter-submit {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 11px;
+}
+
+.retirement-reset {
+    color: #607083;
+    font-size: 11px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.retirement-setup-notice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 0 14px 12px;
+    font-size: 12px;
+}
+
+.retirement-setup-notice > i {
+    margin-top: 1px;
+    font-size: 16px;
+}
+
+.retirement-setup-notice div {
+    display: grid;
+    gap: 3px;
+}
+
+.retirement-setup-notice code {
+    color: #143b62;
+}
+
+.retirement-name-cell strong,
+.retirement-name-cell small {
+    display: block;
+}
+
+.retirement-name-cell strong {
+    color: #27323d;
+    font-weight: 650;
+}
+
+.retirement-name-cell small {
+    margin-top: 2px;
+    color: #8a929b;
+    font-size: 10px;
+}
+
+.retirement-flash {
+    margin: 0 0 15px;
+    font-size: 13px;
+}
+
+.retirement-empty-cell {
+    height: 154px;
+    color: #7b858e;
+    text-align: center !important;
+    white-space: normal !important;
+}
+
+.retirement-empty-cell > * {
+    display: block;
+}
+
+.retirement-empty-cell strong {
+    margin: 6px 0 3px;
+    color: #3d4751;
+    font-size: 12px;
+}
+
+.retirement-empty-cell > span:last-child {
+    font-size: 11px;
+}
+
+.retirement-empty-icon {
+    color: #9aa7b2;
+    font-size: 22px;
+}
+
+
+/* =========================================
+   2. HALAMAN BUTIRAN & SUNTING PEGAWAI
+   ========================================= */
+
+.retirement-detail-content {
+    min-height: calc(100vh - 60px);
+    padding: 24px 28px 32px;
+    background: #eef5f7;
+}
+
+.retirement-detail-breadcrumb {
+    margin: 0 0 16px;
+}
+
+.retirement-edit-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0 5px 14px;
+}
+
+.retirement-edit-heading h1 {
+    margin: 0 0 9px;
+    color: #12171b;
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.retirement-edit-heading .retirement-detail-breadcrumb {
+    margin: 0;
+}
+
+.retirement-back-button {
+    min-width: 150px;
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.retirement-back-button:hover {
+    text-decoration: none;
+}
+
+.retirement-employee-card {
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 0;
+    padding: 7px 12px 7px 18px;
+}
+
+.retirement-edit-employee-card {
+    margin-bottom: 22px;
+}
+
+.retirement-employee-profile {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.retirement-employee-avatar {
+    width: 72px;
+    height: 72px;
+    display: inline-grid;
+    flex: 0 0 72px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #090909;
+    color: #fff;
+    font-size: 43px;
+}
+
+.retirement-employee-copy {
+    min-width: 0;
+}
+
+.retirement-employee-copy h1,
+.retirement-employee-copy h2 {
+    margin: 0 0 7px;
+    color: #15191d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.retirement-employee-copy p {
+    margin: 0;
+    color: #777b82;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.retirement-employee-copy p span {
+    padding: 0 3px;
+    color: #a6abb0;
+}
+
+.retirement-employee-copy small {
+    display: block;
+    margin-top: 4px;
+    color: #8c9298;
+    font-size: 11px;
+}
+
+.retirement-date-highlight {
+    min-width: 196px;
+    display: grid;
+    justify-items: center;
+    padding: 6px 13px;
+    border: 1px solid #efc15c;
+    background: #f8d99e;
+    color: #101214;
+    text-align: center;
+}
+
+.retirement-date-highlight span {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.retirement-date-highlight strong {
+    margin-top: 1px;
+    font-size: 23px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.retirement-date-highlight small {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.retirement-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 64px 2px 20px;
+}
+
+.retirement-info-card {
+    min-width: 0;
+    margin-bottom: 0;
+    padding: 0;
+}
+
+.retirement-info-card > .stride-card-header {
+    margin: 0;
+    padding: 10px 12px;
+    border-bottom-color: #cfdae2;
+    background: #dce9f2;
+}
+
+.retirement-info-card .stride-card-title {
+    color: #18212a;
+    font-size: 15px;
+}
+
+.retirement-info-card dl {
+    margin: 0;
+    padding: 5px 10px 12px;
+}
+
+.retirement-info-card dl > div {
+    display: grid;
+    grid-template-columns: minmax(125px, 0.9fr) 15px minmax(0, 1.4fr);
+    gap: 4px;
+    padding: 6px 0;
+}
+
+.retirement-info-card dt {
+    color: #30363b;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.retirement-info-card dt::after {
+    content: ':';
+    float: right;
+}
+
+.retirement-info-card dd {
+    grid-column: 3;
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: #252a2f;
+    font-size: 14px;
+}
+
+.retirement-info-card dd .stride-badge {
+    vertical-align: top;
+}
+
+.retirement-placement-empty {
+    min-height: 185px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 9px;
+    padding: 22px;
+    color: #7b8791;
+    text-align: center;
+}
+
+.retirement-placement-empty i {
+    color: #8fa3b2;
+    font-size: 27px;
+}
+
+.retirement-placement-empty p {
+    max-width: 330px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.retirement-detail-actions {
+    margin: 0 2px;
+}
+
+.retirement-edit-form {
+    padding: 0 2px;
+}
+
+.retirement-edit-error {
+    margin-bottom: 14px;
+}
+
+.retirement-edit-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.retirement-edit-panel {
+    align-self: start;
+}
+
+.retirement-edit-fields {
+    padding: 8px 12px 13px;
+}
+
+.retirement-edit-row {
+    display: grid;
+    grid-template-columns: minmax(115px, 0.95fr) 12px minmax(0, 1fr);
+    align-items: center;
+    gap: 5px;
+    padding: 5px 0;
+}
+
+.retirement-edit-row > label {
+    margin: 0;
+    color: #30363b;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.retirement-edit-row > span {
+    color: #30363b;
+    font-size: 14px;
+    text-align: center;
+}
+
+.retirement-edit-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 35px;
+    padding: 5px 9px;
+    font-size: 14px;
+}
+
+.retirement-edit-input:disabled {
+    background: #f7f8f9;
+    color: #7b838a;
+}
+
+.retirement-edit-row-stacked {
+    align-items: start;
+}
+
+.retirement-edit-row-stacked > label {
+    padding-top: 8px;
+}
+
+.retirement-edit-row-stacked > span {
+    padding-top: 7px;
+}
+
+.retirement-edit-row textarea.retirement-edit-input {
+    resize: vertical;
+}
+
+.retirement-edit-actions {
+    padding: 18px 2px 0;
+}
+
+.retirement-edit-actions .btn {
+    min-height: 39px;
+    padding: 8px 13px;
+}
+
+.retirement-not-found {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 56px 20px;
+    text-align: center;
+}
+
+.retirement-not-found > i {
+    color: #8b9aa5;
+    font-size: 34px;
+}
+
+.retirement-not-found h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.retirement-not-found p {
+    margin: 0 0 6px;
+    color: #717a83;
+}
+
+
+/* =========================================
+   3. RESPONSIF (MODUL PEGAWAI BERSARA)
+   ========================================= */
+
+@media (max-width: 1100px) {
+    .retirement-filters {
+        grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(120px, 0.7fr));
+    }
+
+    .retirement-filter-submit {
+        width: max-content;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .retirement-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 12px;
+    }
+
+    .retirement-filters .stride-search-box {
+        grid-column: 1 / -1;
+    }
+
+    .retirement-filter-submit {
+        width: 100%;
+    }
+
+    .retirement-reset {
+        justify-self: center;
+    }
+
+    .retirement-table {
+        min-width: 820px;
+    }
+
+    .retirement-detail-content {
+        min-height: calc(100vh - 55px);
+        padding: 16px 15px 24px;
+    }
+
+    .retirement-employee-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .retirement-employee-avatar {
+        width: 58px;
+        height: 58px;
+        flex-basis: 58px;
+        font-size: 36px;
+    }
+
+    .retirement-employee-profile {
+        gap: 12px;
+    }
+
+    .retirement-date-highlight {
+        width: 100%;
+    }
+
+    .retirement-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .retirement-info-card dl > div {
+        grid-template-columns: minmax(115px, 0.9fr) 12px minmax(0, 1.4fr);
+    }
+
+    .retirement-edit-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        margin: 0 0 13px;
+    }
+
+    .retirement-edit-heading h1 {
+        font-size: 20px;
+    }
+
+    .retirement-edit-heading .retirement-detail-breadcrumb {
+        flex-wrap: wrap;
+    }
+
+    .retirement-back-button {
+        min-height: 38px;
+    }
+
+    .retirement-edit-layout {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .retirement-edit-row {
+        grid-template-columns: minmax(105px, 0.85fr) 10px minmax(0, 1.15fr);
+    }
+
+    .retirement-edit-actions {
+        flex-wrap: wrap;
+    }
+}

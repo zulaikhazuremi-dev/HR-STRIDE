@@ -11,5 +11,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    RewriteRule ^vacancy/?$ modules/vacancy/index.php [L,QSA]
+    RewriteRule ^retirement/?$ modules/retirement/index.php [L,QSA]
     RewriteRule ^(config|database|logs|vendor)/ - [F,L]
 </IfModule>

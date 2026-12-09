@@ -127,3 +127,95 @@ function stride_verify_csrf($token)
         hash_equals($_SESSION['csrf_token'], $token)
     );
 }
+
+
+/**
+ * 7. Kira panjang teks dengan sokongan UTF-8
+ * Guna mb_strlen jika ada, atau fallback ke strlen.
+ */
+function stride_text_length($text)
+{
+    $text = (string) $text;
+
+    if (function_exists('mb_strlen')) {
+        return mb_strlen($text, 'UTF-8');
+    }
+
+    return strlen($text);
+}
+
+
+/**
+ * 8. Semak sama ada tarikh mengikut format YYYY-MM-DD yang sah
+ */
+function stride_is_valid_date($date)
+{
+    if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        return false;
+    }
+
+    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+    return $parsed !== false && $parsed->format('Y-m-d') === $date;
+}
+
+
+/**
+ * 9. Ambil senarai nama bulan Bahasa Melayu daripada jadual `bulan`
+ * Jika jadual belum wujud, guna senarai lalai supaya halaman tidak ralat.
+ */
+function stride_get_malay_months(PDO $pdo)
+{
+    $defaultMonths = [
+        1 => 'Januari',
+        2 => 'Februari',
+        3 => 'Mac',
+        4 => 'April',
+        5 => 'Mei',
+        6 => 'Jun',
+        7 => 'Julai',
+        8 => 'Ogos',
+        9 => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Disember'
+    ];
+
+    try {
+        $rows = $pdo->query('SELECT id, nama_bulan FROM bulan ORDER BY id')
+            ->fetchAll(PDO::FETCH_KEY_PAIR);
+
+        if (!empty($rows)) {
+            return $rows;
+        }
+    } catch (PDOException $e) {
+        error_log('Malay month lookup fallback: ' . $e->getMessage());
+    }
+
+    return $defaultMonths;
+}
+
+
+/**
+ * 10. Format tarikh ke Bahasa Melayu
+ * Contoh: 2026-12-08 menjadi 08 Disember 2026
+ */
+function stride_format_malay_date($date, array $monthsMalay = [])
+{
+    if ($date instanceof DateTimeInterface) {
+        $dateObj = $date;
+    } elseif (!empty($date)) {
+        try {
+            $dateObj = new DateTimeImmutable((string) $date);
+        } catch (Exception $e) {
+            return '—';
+        }
+    } else {
+        return '—';
+    }
+
+    $monthNumber = (int) $dateObj->format('n');
+    $monthName = $monthsMalay[$monthNumber] ?? $dateObj->format('F');
+
+    return $dateObj->format('d') . ' ' . $monthName . ' ' . $dateObj->format('Y');
+}

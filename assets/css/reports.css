@@ -1,0 +1,261 @@
+/* =========================================
+   HR STRIDE - MODUL LAPORAN
+   ========================================= */
+
+
+/* =========================================
+   1. KAD RINGKASAN & PENAPIS LAPORAN
+   ========================================= */
+
+.reports-content {
+    padding-top: 18px;
+}
+
+.reports-stat-grid {
+    margin-bottom: 14px;
+}
+
+.reports-stat-grid .stride-stat-card {
+    min-height: 72px;
+    padding: 12px;
+}
+
+.reports-stat-grid .stride-stat-copy > span {
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+.reports-filter-card,
+.reports-table-card {
+    padding: 13px;
+    border-radius: 10px;
+}
+
+.reports-section-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: #26394e;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.reports-section-title i {
+    color: var(--stride-primary);
+}
+
+.reports-filter-card > .reports-section-title {
+    margin: 0 0 12px;
+}
+
+.reports-filters {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.9fr) minmax(250px, 1.3fr) minmax(140px, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.reports-filter-field {
+    min-width: 0;
+}
+
+.reports-filter-field > label {
+    display: block;
+    margin: 0 0 4px;
+    color: #405064;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.reports-filter-field .form-control,
+.reports-filter-field .form-select {
+    min-height: 34px;
+    font-size: 11px;
+}
+
+.reports-date-range > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.reports-date-range input {
+    min-width: 0;
+}
+
+.reports-date-range span {
+    color: var(--stride-text-muted);
+}
+
+.reports-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.reports-filter-actions .btn,
+.reports-export {
+    min-height: 34px;
+    padding: 7px 11px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   2. JADUAL & BUTIRAN LAPORAN
+   ========================================= */
+
+.reports-table-card {
+    margin-top: 12px;
+}
+
+.reports-table-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 9px;
+}
+
+.reports-table {
+    min-width: 610px;
+}
+
+.reports-table tbody td:nth-child(1),
+.reports-table tbody td:nth-child(n + 3) {
+    text-align: center;
+}
+
+.reports-row-actions {
+    justify-content: center;
+}
+
+.reports-empty,
+.reports-empty-cell {
+    padding: 22px;
+    color: var(--stride-text-muted);
+    text-align: center;
+    font-size: 12px;
+}
+
+.reports-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #e4eaf1;
+    border-radius: 7px;
+    background: #f8fbff;
+}
+
+.reports-empty i {
+    color: var(--stride-primary);
+    font-size: 17px;
+}
+
+.reports-table-footer {
+    padding: 9px 2px 0;
+    color: var(--stride-text-muted);
+    font-size: 11px;
+}
+
+.reports-detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.reports-detail-heading h1 {
+    margin: 0 0 4px;
+    color: var(--stride-text);
+    font-size: 22px;
+    font-weight: 750;
+}
+
+.reports-detail-heading p {
+    margin: 0;
+    color: var(--stride-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.reports-detail-heading .btn {
+    min-height: 36px;
+    white-space: nowrap;
+}
+
+.reports-detail-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 12px;
+}
+
+.reports-detail-summary .stride-stat-card {
+    min-height: 75px;
+}
+
+.reports-detail-summary .stride-stat-copy strong {
+    font-size: 14px;
+}
+
+.reports-detail-period .stride-stat-copy strong {
+    font-size: 12px;
+}
+
+.reports-detail-table {
+    min-width: 680px;
+}
+
+.reports-detail-table tbody td:first-child {
+    text-align: center;
+}
+
+
+/* =========================================
+   3. RESPONSIF (MODUL LAPORAN)
+   ========================================= */
+
+@media (max-width: 1100px) {
+    .reports-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reports-filter-actions {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .reports-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .reports-filter-actions {
+        justify-content: stretch;
+    }
+
+    .reports-filter-actions .btn {
+        flex: 1;
+    }
+
+    .reports-table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .reports-detail-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .reports-detail-heading .btn {
+        align-self: flex-end;
+    }
+
+    .reports-detail-summary {
+        grid-template-columns: 1fr;
+    }
+}

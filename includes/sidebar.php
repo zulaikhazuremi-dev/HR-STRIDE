@@ -43,73 +43,73 @@ $currentPage = $currentPage ?? 'dashboard';
         </li>
 
 
-        <!-- Staff Management -->
+        <!-- Maklumat Pekerja -->
         <li>
             <a href="<?= $baseUrl ?>/modules/staff/index.php"
                class="<?= $currentPage === 'staff' ? 'active' : '' ?>">
 
                 <i class="bi bi-people"></i>
-                <span>Staff Management</span>
+                <span>Maklumat Pekerja</span>
 
             </a>
         </li>
 
 
-        <!-- Promotion -->
+        <!-- Kenaikan Pangkat -->
         <li>
             <a href="<?= $baseUrl ?>/modules/promotion/index.php"
                class="<?= $currentPage === 'promotion' ? 'active' : '' ?>">
 
-                <i class="bi bi-award"></i>
-                <span>Promotion</span>
+                <i class="bi bi-graph-up"></i>
+                <span>Kenaikan Pangkat</span>
 
             </a>
         </li>
 
 
-        <!-- Vacancy -->
+        <!-- Pegawai Bersara -->
+        <li>
+            <a href="<?= $baseUrl ?>/modules/retirement/index.php"
+               class="<?= $currentPage === 'retirement' ? 'active' : '' ?>">
+
+                <i class="bi bi-calendar-event"></i>
+                <span>Pegawai Bersara</span>
+
+            </a>
+        </li>
+
+
+        <!-- Kekosongan Jawatan -->
         <li>
             <a href="<?= $baseUrl ?>/modules/vacancy/index.php"
                class="<?= $currentPage === 'vacancy' ? 'active' : '' ?>">
 
                 <i class="bi bi-briefcase"></i>
-                <span>Vacancy</span>
+                <span>Kekosongan Jawatan</span>
 
             </a>
         </li>
 
 
-        <!-- Leave Management -->
-        <li>
-            <a href="<?= $baseUrl ?>/modules/leave/index.php"
-               class="<?= $currentPage === 'leave' ? 'active' : '' ?>">
-
-                <i class="bi bi-calendar-check"></i>
-                <span>Leave Management</span>
-
-            </a>
-        </li>
-
-
-        <!-- Retirement -->
-        <li>
-            <a href="<?= $baseUrl ?>/modules/retirement/index.php"
-               class="<?= $currentPage === 'retirement' ? 'active' : '' ?>">
-
-                <i class="bi bi-person-x"></i>
-                <span>Retirement</span>
-
-            </a>
-        </li>
-
-
-        <!-- Reports -->
+        <!-- Laporan -->
         <li>
             <a href="<?= $baseUrl ?>/modules/reports/index.php"
                class="<?= $currentPage === 'reports' ? 'active' : '' ?>">
 
-                <i class="bi bi-file-earmark-bar-graph"></i>
-                <span>Reports</span>
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Laporan</span>
+
+            </a>
+        </li>
+
+
+        <!-- Tetapan -->
+        <li>
+            <a href="<?= $baseUrl ?>/modules/settings/index.php"
+               class="<?= $currentPage === 'settings' ? 'active' : '' ?>">
+
+                <i class="bi bi-gear"></i>
+                <span>Tetapan</span>
 
             </a>
         </li>

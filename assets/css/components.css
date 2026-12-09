@@ -93,6 +93,75 @@
     padding: 0;
 }
 
+/* Reusable summary cards for module dashboards */
+.stride-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stride-stat-grid-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stride-stat-card {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--stride-border);
+    border-radius: var(--stride-radius-lg);
+    background: var(--stride-surface);
+    box-shadow: var(--stride-shadow);
+}
+
+.stride-stat-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-grid;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 16px;
+}
+
+.stride-stat-icon-blue { background: #2783df; }
+.stride-stat-icon-green { background: #12a83b; }
+.stride-stat-icon-pink { background: #ed55a7; }
+.stride-stat-icon-yellow { background: #ffbf3f; }
+
+.stride-panel {
+    overflow: hidden;
+    margin-bottom: 0;
+    padding: 0;
+}
+
+.stride-stat-copy {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stride-stat-copy > span {
+    color: var(--stride-text);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+.stride-stat-copy strong {
+    color: var(--stride-text);
+    font-size: 23px;
+    font-weight: 750;
+    line-height: 1;
+    text-align: center;
+}
+
 
 /* =========================================
    3. FORM ELEMENTS
@@ -150,6 +219,39 @@
     color: var(--stride-danger);
 }
 
+/* Shared search input box with leading icon */
+.stride-search-box {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    min-width: 0;
+    gap: 7px;
+    padding: 0 9px;
+    border: 1px solid var(--stride-border);
+    border-radius: var(--stride-radius-md);
+    background: var(--stride-surface);
+    color: var(--stride-text);
+    font-size: 11px;
+}
+
+.stride-search-box i {
+    color: #64717d;
+    font-size: 13px;
+}
+
+.stride-search-box input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: #28313a;
+    font-size: 11px;
+}
+
+.stride-search-box input::placeholder {
+    color: #858d96;
+}
+
 
 /* =========================================
    4. TABLES
@@ -162,10 +264,31 @@
     border-radius: var(--stride-radius-md);
 }
 
+.stride-table-wrap-flush {
+    width: 100%;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+}
+
 .stride-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
+}
+
+.stride-table-compact {
+    font-size: 11px;
+}
+
+.stride-table-compact thead th {
+    padding: 11px 9px;
+    font-size: 10px;
+}
+
+.stride-table-compact tbody td {
+    padding: 10px 9px;
+    white-space: nowrap;
 }
 
 .stride-table thead th {
@@ -192,6 +315,109 @@
 
 .stride-table tbody tr:last-child td {
     border-bottom: none;
+}
+
+/* Shared row actions for tables across modules */
+.stride-table-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.stride-table-actions a {
+    text-decoration: none;
+}
+
+.stride-table-action {
+    width: 25px;
+    height: 25px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: #315E8E;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.stride-table-action:hover {
+    border-color: #D9E5F0;
+    background: #F2F7FB;
+}
+
+.stride-table-action-view,
+.stride-table-action-edit {
+    color: #315E8E;
+}
+
+.stride-table-action-delete {
+    color: var(--stride-danger);
+}
+
+.stride-table-action-delete:hover {
+    border-color: #F3C7CC;
+    background: #FFF1F2;
+}
+
+.stride-table-delete-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.stride-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.stride-form-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.stride-table-footer {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--stride-border);
+    color: var(--stride-text-muted);
+    font-size: 11px;
+}
+
+.stride-pagination {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.stride-pagination a {
+    min-width: 27px;
+    height: 27px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0 7px;
+    border: 1px solid var(--stride-border);
+    border-radius: 5px;
+    color: #505b65;
+    text-decoration: none;
+}
+
+.stride-pagination a.active {
+    border-color: var(--stride-primary);
+    background: var(--stride-primary);
+    color: #fff;
+}
+
+.stride-pagination a.disabled {
+    color: #b4bac0;
+    pointer-events: none;
 }
 
 
@@ -275,7 +501,7 @@
 
 
 /* =========================================
-   BREADCRUMBS
+   7. BREADCRUMBS
 ========================================= */
 
 .breadcrumb {
@@ -296,3 +522,226 @@
     color: var(--stride-text-muted);
 }
 
+
+/* =========================================
+   8. MODULE PAGE HEADER & CONTENT
+========================================= */
+
+.stride-module-content {
+    padding: 20px 22px 28px;
+}
+
+.stride-module-content > nav[aria-label="breadcrumb"] {
+    margin-bottom: 14px;
+}
+
+.stride-module-heading {
+    margin: 0 0 20px;
+}
+
+.stride-module-heading h1 {
+    margin: 0 0 4px;
+    color: #111827;
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+}
+
+.stride-module-heading p {
+    margin: 0;
+    color: #737b86;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   9. CONFIRMATION & NOTICE DIALOGS
+========================================= */
+
+.stride-notice-dialog {
+    width: min(100% - 32px, 390px);
+    max-width: 390px;
+    padding: 22px 20px 18px;
+    border: 1px solid #d8e1e8;
+    border-radius: 13px;
+    background: #fff;
+    color: #172033;
+    text-align: center;
+    box-shadow: 0 18px 55px rgb(0 0 0 / 28%);
+}
+
+.stride-notice-dialog::backdrop {
+    background: rgb(0 0 0 / 72%);
+}
+
+.stride-notice-dialog h2 {
+    margin: 10px 0 8px;
+    color: #141a26;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.stride-notice-dialog > p {
+    margin: 0 auto 14px;
+    max-width: 310px;
+    color: #293244;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.stride-notice-close-form {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+}
+
+.stride-notice-close {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: #263248;
+    font-size: 15px;
+}
+
+.stride-notice-icon {
+    width: 54px;
+    height: 54px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 26px;
+}
+
+.stride-notice-icon-danger {
+    background: #ff434b;
+    color: #fff;
+}
+
+.stride-notice-icon-success {
+    width: 68px;
+    height: 68px;
+    background: #dcf8e2;
+    color: #159447;
+    font-size: 39px;
+}
+
+.stride-notice-record {
+    margin: 0 0 15px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: #edf5ff;
+    text-align: left;
+}
+
+.stride-notice-record > div {
+    display: grid;
+    grid-template-columns: 94px 12px minmax(0, 1fr);
+    gap: 5px;
+    padding: 3px 0;
+    font-size: 12px;
+}
+
+.stride-notice-record dt {
+    font-weight: 500;
+}
+
+.stride-notice-record dt::after {
+    content: ':';
+    float: right;
+}
+
+.stride-notice-record dd {
+    grid-column: 3;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.stride-notice-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.stride-notice-actions .btn {
+    min-width: 120px;
+    min-height: 40px;
+}
+
+.stride-notice-dialog .stride-notice-ok {
+    min-width: 130px;
+    min-height: 40px;
+    margin-top: 8px;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.stride-notice-success {
+    padding: 28px 22px 22px;
+}
+
+.stride-notice-success h2 {
+    margin-top: 16px;
+    font-size: 22px;
+}
+
+.stride-notice-success > p {
+    max-width: 280px;
+    margin-bottom: 18px;
+    font-size: 15px;
+}
+
+
+/* =========================================
+   10. RESPONSIVE SHARED COMPONENTS
+========================================= */
+
+@media (max-width: 1100px) {
+    .stride-stat-grid-four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .stride-module-content {
+        padding: 15px;
+    }
+
+    .stride-stat-grid,
+    .stride-stat-grid-four {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .stride-stat-grid-four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stride-stat-card {
+        min-height: 65px;
+    }
+
+    .stride-table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 420px) {
+    .stride-notice-dialog {
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .stride-notice-actions {
+        gap: 7px;
+    }
+
+    .stride-notice-actions .btn {
+        min-width: 0;
+        flex: 1;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}

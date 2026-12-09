@@ -1,25 +1,4 @@
 
-<!-- Bootstrap 5.3.3 -->
-<!-- <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-> -->
-
-<!-- Bootstrap Icons -->
-<!-- <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-    rel="stylesheet"
-> -->
-
-<!-- HR STRIDE Design System -->
-<!-- <link rel="stylesheet" href="/hr_STRIDE/assets/css/variables.css">
-<link rel="stylesheet" href="/hr_STRIDE/assets/css/global.css">
-<link rel="stylesheet" href="/hr_STRIDE/assets/css/layout.css">
-<link rel="stylesheet" href="/hr_STRIDE/assets/css/components.css">
-<link rel="stylesheet" href="/hr_STRIDE/assets/css/responsive.css"> -->
-
-
-
 <?php
 
 // ========================================
@@ -29,8 +8,23 @@
 // Default page title
 $pageTitle = $pageTitle ?? 'HR STRIDE';
 
-// Project base URL
-$baseUrl = '/hr_STRIDE';
+// Find the project's URL path relative to the web server document root.
+$projectPath = realpath(__DIR__ . '/..');
+$documentPath = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+$baseUrl = '';
+
+if (
+    $projectPath !== false &&
+    $documentPath !== false &&
+    strncasecmp($projectPath, $documentPath, strlen($documentPath)) === 0
+) {
+    $relativePath = substr($projectPath, strlen($documentPath));
+    $baseUrl = '/' . trim(str_replace(DIRECTORY_SEPARATOR, '/', $relativePath), '/');
+
+    if ($baseUrl === '/') {
+        $baseUrl = '';
+    }
+}
 
 // Default page-specific CSS
 $pageCSS = $pageCSS ?? [];

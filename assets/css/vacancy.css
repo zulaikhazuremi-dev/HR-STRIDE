@@ -1,0 +1,302 @@
+/* =========================================
+   HR STRIDE - MODUL KEKOSONGAN JAWATAN
+   ========================================= */
+
+
+/* =========================================
+   1. BAR CARIAN & JADUAL
+   ========================================= */
+
+.vacancy-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 14px 14px 12px;
+}
+
+.vacancy-search {
+    flex: 1;
+    height: 36px;
+}
+
+.vacancy-search input {
+    min-width: 0;
+}
+
+.vacancy-add-button {
+    min-height: 36px;
+    padding: 7px 13px;
+    white-space: nowrap;
+}
+
+.vacancy-table {
+    min-width: 650px;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.vacancy-table th:first-child,
+.vacancy-table tbody td:first-child {
+    width: 7%;
+    text-align: center;
+}
+
+.vacancy-table th:nth-child(2),
+.vacancy-table tbody td:nth-child(2) {
+    width: 26%;
+    text-align: left;
+}
+
+.vacancy-table th:nth-child(3),
+.vacancy-table tbody td:nth-child(3) {
+    width: 17%;
+    text-align: center;
+}
+
+.vacancy-table th:nth-child(4),
+.vacancy-table tbody td:nth-child(4) {
+    width: 15%;
+    text-align: center;
+}
+
+.vacancy-table th:nth-child(5),
+.vacancy-table tbody td:nth-child(5) {
+    width: 15%;
+    text-align: center;
+}
+
+.vacancy-table th:nth-child(6),
+.vacancy-table tbody td:nth-child(6) {
+    width: 20%;
+    text-align: center;
+}
+
+.vacancy-table .stride-table-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.vacancy-empty {
+    height: 100px;
+    color: var(--stride-text-muted);
+    text-align: center !important;
+}
+
+
+/* =========================================
+   2. DIALOG TAMBAH / SUNTING & PADAM
+   ========================================= */
+
+.vacancy-dialog {
+    position: fixed;
+    width: min(calc(100% - 32px), 450px);
+    max-width: 450px;
+    padding: 13px 14px 10px;
+    border: 2px solid var(--stride-primary);
+    border-radius: var(--stride-radius-md);
+    background: var(--stride-surface);
+    color: var(--stride-text);
+    box-shadow: var(--stride-shadow);
+}
+
+.vacancy-dialog::backdrop {
+    background: rgb(0 0 0 / 48%);
+}
+
+.vacancy-dialog-close {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    right: 8px;
+}
+
+.vacancy-dialog-close button {
+    width: 27px;
+    height: 27px;
+    border: 0;
+    background: transparent;
+    color: var(--stride-primary);
+    font-size: 13px;
+}
+
+.vacancy-dialog-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 24px 13px 1px;
+}
+
+.vacancy-dialog-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    border: 5px solid #d8eaff;
+    border-radius: 50%;
+    background: var(--stride-primary);
+    color: #fff;
+    font-size: 18px;
+}
+
+.vacancy-dialog-heading h2 {
+    margin: 0 0 3px;
+    color: var(--stride-text);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.vacancy-dialog-heading p {
+    margin: 0;
+    color: var(--stride-text-muted);
+    font-size: 10px;
+}
+
+.vacancy-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 15px;
+    row-gap: 8px;
+}
+
+.vacancy-form-field {
+    min-width: 0;
+}
+
+.vacancy-form-field label,
+.vacancy-note > label {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--stride-text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.vacancy-form-field label span {
+    color: var(--stride-danger);
+}
+
+.vacancy-form-field .form-control,
+.vacancy-form-field .form-select {
+    height: 30px;
+    min-height: 30px;
+    padding: 3px 9px;
+    border-color: var(--stride-border);
+    border-radius: var(--stride-radius-md);
+    color: var(--stride-text);
+    font-size: 10px;
+}
+
+.vacancy-form-field .form-control::placeholder,
+.vacancy-note textarea::placeholder {
+    color: var(--stride-text-muted);
+}
+
+.vacancy-form-field .form-select {
+    padding-right: 24px;
+    background-position: right 8px center;
+}
+
+.vacancy-form-field .vacancy-calculated {
+    border: 0;
+    background: var(--stride-primary-light);
+    color: var(--stride-text-muted);
+}
+
+.vacancy-note {
+    margin-top: 8px;
+    padding: 7px 8px 6px;
+    border-radius: var(--stride-radius-md);
+    background: #e5f2ff;
+}
+
+.vacancy-note > label {
+    margin-bottom: 5px;
+    color: var(--stride-primary);
+}
+
+.vacancy-note > label i {
+    margin-right: 4px;
+}
+
+.vacancy-note textarea.form-control {
+    min-height: 42px;
+    padding: 6px 8px;
+    border-color: var(--stride-border);
+    font-size: 10px;
+    resize: vertical;
+}
+
+.vacancy-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.vacancy-dialog-actions .btn {
+    min-height: 32px;
+    padding: 5px 10px;
+    border-radius: var(--stride-radius-md);
+    font-size: 10px;
+}
+
+.vacancy-dialog-actions .vacancy-reset {
+    margin-right: auto;
+}
+
+.vacancy-form-error {
+    margin: 6px 0 0;
+    color: var(--stride-danger);
+    font-size: 11px;
+}
+
+.vacancy-delete-name {
+    display: block;
+    margin: 0 0 16px;
+    color: var(--stride-text);
+}
+
+
+/* =========================================
+   3. RESPONSIF (MODUL KEKOSONGAN JAWATAN)
+   ========================================= */
+
+@media (max-width: 1100px) {
+    .vacancy-toolbar {
+        gap: 10px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .vacancy-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+        margin-right: 12px;
+        margin-left: 12px;
+    }
+
+    .vacancy-add-button {
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 390px) {
+    .vacancy-dialog {
+        padding: 11px 10px 9px;
+    }
+
+    .vacancy-form-grid {
+        column-gap: 8px;
+    }
+
+    .vacancy-dialog-actions {
+        gap: 4px;
+    }
+
+    .vacancy-dialog-actions .btn {
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+}
