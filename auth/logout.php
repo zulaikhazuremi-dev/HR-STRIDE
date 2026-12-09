@@ -3,7 +3,7 @@
 
 session_start();
 
-// Clear session data
+// Clear all session data
 $_SESSION = [];
 
 // Destroy session cookie
@@ -25,6 +25,6 @@ if (ini_get('session.use_cookies')) {
 // Destroy session
 session_destroy();
 
-// Return to login
-header('Location: ../login.php');
+// Redirect to login page
+header('Location: /hr_stride/login.php');
 exit;

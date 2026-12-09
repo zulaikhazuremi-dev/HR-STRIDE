@@ -97,12 +97,28 @@ $pageCSS = $pageCSS ?? [];
          PAGE SPECIFIC CSS
     =================================== -->
 
-    <?php foreach ($pageCSS as $css): ?>
+    <!-- <?php foreach ($pageCSS as $css): ?>
 
         <link rel="stylesheet"
               href="<?= $baseUrl ?>/assets/css/<?= htmlspecialchars(basename($css), ENT_QUOTES, 'UTF-8') ?>">
 
-    <?php endforeach; ?>
+    <?php endforeach; ?> -->
+
+
+<!-- PAGE SPECIFIC CSS -->
+<?php foreach ($pageCSS as $css): ?>
+
+    <?php
+    $cssPath = strpos($css, '/') !== false
+        ? $css
+        : 'assets/css/' . $css;
+    ?>
+
+    <link rel="stylesheet"
+          href="<?= $baseUrl ?>/<?= htmlspecialchars($cssPath, ENT_QUOTES, 'UTF-8') ?>">
+
+<?php endforeach; ?>
+
 
 
 </head>

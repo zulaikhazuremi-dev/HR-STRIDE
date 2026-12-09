@@ -1,0 +1,147 @@
+
+/* ========================================
+   DASHBOARD PAGE
+======================================== */
+
+.page-content {
+    background: #f0f5f6;
+}
+
+/* Dashboard Header */
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #172b4d;
+}
+
+.page-subtitle {
+    color: #7b8492;
+    margin-top: 5px;
+}
+
+/* ========================================
+   SUMMARY CARDS
+======================================== */
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.dashboard-stat-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 22px;
+}
+
+.stat-icon.blue {
+    background: #3185dc;
+}
+
+.stat-icon.green {
+    background: #08ad32;
+}
+
+.stat-icon.yellow {
+    background: #ffbf36;
+}
+
+.stat-icon.pink {
+    background: #df249d;
+}
+
+.stat-info {
+    min-width: 0;
+}
+
+.stat-info h6 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: #222222;
+}
+
+.stat-info h2 {
+    font-size: 27px;
+    font-weight: 700;
+    margin: 0;
+    color: #111111;
+}
+
+/* ========================================
+   DASHBOARD CHARTS
+======================================== */
+
+.dashboard-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.dashboard-chart-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    min-width: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-chart-card h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #222222;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 992px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+}
