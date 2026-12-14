@@ -48,7 +48,7 @@ $retirementPages = ['retirement'];
                 <a href="<?= $baseUrl ?>/modules/staff/index.php"
                    class="<?= in_array($currentPage, $staffPages, true) ? 'active' : '' ?>">
                     <i class="bi bi-people"></i>
-                    <span>Maklumat Pekerja</span>
+                    <span>Maklumat Pegawai</span>
                 </a>
 
                 <button

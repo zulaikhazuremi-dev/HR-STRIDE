@@ -102,7 +102,7 @@ require_once __DIR__ . '/../../includes/header.php';
                             <i class="bi bi-people"></i>
                         </div>
                         <div class="stat-info">
-                            <h6>Jumlah Pekerja</h6>
+                            <h6>Jumlah Pengisian</h6>
                             <h2><?= number_format($totalStaff) ?></h2>
                         </div>
                     </div>
@@ -143,14 +143,14 @@ require_once __DIR__ . '/../../includes/header.php';
                 <div class="dashboard-charts">
 
                     <div class="dashboard-chart-card">
-                        <h5>Pekerja Mengikut Kategori</h5>
+                        <h5>Pengisian Perjawatan Mengikut Kategori</h5>
                         <div class="chart-container">
                             <canvas id="categoryChart"></canvas>
                         </div>
                     </div>
 
                     <div class="dashboard-chart-card">
-                        <h5>Pekerja Mengikut Bahagian</h5>
+                        <h5>Pengisian Perjawatan Mengikut Bahagian</h5>
                         <div class="chart-container">
                             <canvas id="departmentChart"></canvas>
                         </div>

@@ -176,5 +176,62 @@ $statusList = $pdo->query("
                    class="form-control" min="1900" max="2200">
         </div>
 
+
+        <!-- Pembahagi Maklumat Peribadi -->
+        <div class="col-12">
+            <hr class="my-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-house-door me-2"></i>
+                Maklumat Peribadi
+            </h6>
+        </div>
+
+        <!-- Alamat -->
+        <div class="col-12">
+            <label class="form-label">Alamat</label>
+            <textarea name="address"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Masukkan alamat tempat tinggal"></textarea>
+        </div>
+
+        <!-- Bandar -->
+        <div class="col-md-6">
+            <label class="form-label">Bandar</label>
+            <input type="text"
+                name="city"
+                class="form-control"
+                placeholder="Masukkan bandar">
+        </div>
+
+        <!-- Negeri -->
+        <div class="col-md-6">
+            <label class="form-label">Negeri</label>
+            <input type="text"
+                name="state"
+                class="form-control"
+                placeholder="Masukkan negeri">
+        </div>
+
+        <!-- Poskod -->
+        <div class="col-md-6">
+            <label class="form-label">Poskod</label>
+            <input type="text"
+                name="postcode"
+                class="form-control"
+                maxlength="10"
+                placeholder="Contoh: 43000">
+        </div>
+
+        <!-- No Telefon -->
+        <div class="col-md-6">
+            <label class="form-label">No. Telefon</label>
+            <input type="text"
+                name="phone_number"
+                class="form-control"
+                placeholder="Contoh: 0123456789">
+        </div>
+
+
     </div>
 </div>
