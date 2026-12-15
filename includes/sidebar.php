@@ -7,6 +7,7 @@ $currentPage = $currentPage ?? 'dashboard';
 $staffPages = ['staff', 'staff-profile', 'staff-create'];
 $promotionPages = ['promotion'];
 $retirementPages = ['retirement'];
+$auditPages = ['audit'];
 
 ?>
 
@@ -181,12 +182,49 @@ $retirementPages = ['retirement'];
         </li>
 
         <!-- Settings -->
-        <li>
-            <a href="<?= $baseUrl ?>/modules/settings/index.php"
-               class="<?= $currentPage === 'settings' ? 'active' : '' ?>">
-                <i class="bi bi-gear"></i>
-                <span>Tetapan</span>
-            </a>
+        <li class="has-submenu">
+
+            <div class="sidebar-menu-parent">
+
+                <a href="<?= $baseUrl ?>/modules/settings/index.php"
+                class="<?= in_array($currentPage, ['settings', 'audit'], true) ? 'active' : '' ?>">
+                    <i class="bi bi-gear"></i>
+                    <span>Tetapan</span>
+                </a>
+
+                <button
+                    class="submenu-toggle"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#settingsSubmenu"
+                    aria-expanded="<?= in_array($currentPage, ['settings', 'audit'], true) ? 'true' : 'false' ?>"
+                    aria-controls="settingsSubmenu">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+
+            </div>
+
+            <ul class="sidebar-submenu collapse <?= in_array($currentPage, ['settings', 'audit'], true) ? 'show' : '' ?>"
+                id="settingsSubmenu">
+
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/settings/index.php"
+                    class="<?= $currentPage === 'settings' ? 'active' : '' ?>">
+                        Tetapan Sistem
+                    </a>
+                </li>
+
+                <?php if ((int) ($_SESSION['role_id'] ?? 0) === 1): ?>
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/audit/index.php"
+                    class="<?= $currentPage === 'audit' ? 'active' : '' ?>">
+                        Sejarah Audit Trail
+                    </a>
+                </li>
+                <?php endif; ?>
+
+            </ul>
+
         </li>
 
     </ul>
