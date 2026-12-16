@@ -1,6 +1,6 @@
 # Panduan Migrasi Pangkalan Data HR STRIDE
 
-Jalankan fail SQL mengikut urutan nombor dari `001` hingga `012` ke atas pangkalan data `hr_stride`:
+Jalankan fail SQL mengikut urutan nombor dari `001` hingga `014` ke atas pangkalan data `hr_stride`:
 
 1. `001_create_staff_retirement.sql` — Cipta jadual rujukan `ref_jenis_rekod_persaraan` dan jadual `staff_retirement`.
 2. `002_create_vacancy_positions.sql` — Versi awal jadual `vacancy_positions` (digantikan oleh migrasi `004` dan `005`).
@@ -14,3 +14,5 @@ Jalankan fail SQL mengikut urutan nombor dari `001` hingga `012` ke atas pangkal
 10. `010_create_staff_service_changes.sql` — Cipta jenis dan jadual sejarah perubahan perkhidmatan pekerja.
 11. `011_update_retirement_record_types.sql` — Tambah Persaraan Wajib dan Persaraan Pilihan, kemas kini rekod yang sepadan, dan nyahaktifkan jenis umum Persaraan.
 12. `012_add_retirement_date.sql` — Tambah tarikh persaraan khusus tanpa mengelirukannya dengan tarikh tamat kontrak.
+13. `013_create_kategori_pegawai.sql` — Cipta jadual rujukan kategori pegawai (`kategori_pegawai`).
+14. `014_create_staff_basic_lookups.sql` — Cipta jadual rujukan asas pekerja (`gelaran`, `bangsa`, `agama`, `jantina`, `status_perkahwinan`).
