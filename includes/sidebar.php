@@ -7,6 +7,7 @@ $currentPage = $currentPage ?? 'dashboard';
 $staffPages = ['staff', 'staff-profile', 'staff-create'];
 $promotionPages = ['promotion'];
 $retirementPages = ['retirement'];
+$auditPages = ['audit'];
 
 ?>
 
@@ -43,7 +44,6 @@ $retirementPages = ['retirement'];
         <!-- Maklumat Pegawai -->
         <li class="has-submenu">
             <div class="sidebar-menu-parent">
-
                 <a href="<?= $baseUrl ?>/modules/staff/index.php"
                    class="<?= in_array($currentPage, $staffPages, true) ? 'active' : '' ?>">
                     <i class="bi bi-people"></i>
@@ -59,40 +59,34 @@ $retirementPages = ['retirement'];
                     aria-controls="staffSubmenu">
                     <i class="bi bi-chevron-down"></i>
                 </button>
-
             </div>
 
             <ul class="sidebar-submenu collapse <?= in_array($currentPage, $staffPages, true) ? 'show' : '' ?>"
                 id="staffSubmenu">
-
                 <li>
                     <a href="<?= $baseUrl ?>/modules/staff/index.php"
                        class="<?= $currentPage === 'staff' ? 'active' : '' ?>">
                         Senarai Pegawai
                     </a>
                 </li>
-
                 <li>
                     <a href="<?= $baseUrl ?>/modules/staff/profile.php"
                        class="<?= $currentPage === 'staff-profile' ? 'active' : '' ?>">
                         Profil Pegawai
                     </a>
                 </li>
-
                 <li>
                     <a href="<?= $baseUrl ?>/modules/staff/create.php"
                        class="<?= $currentPage === 'staff-create' ? 'active' : '' ?>">
                         Tambah Pegawai
                     </a>
                 </li>
-
             </ul>
         </li>
 
         <!-- Kenaikan Pangkat -->
         <li class="has-submenu">
             <div class="sidebar-menu-parent">
-
                 <a href="<?= $baseUrl ?>/modules/promotion/index.php"
                    class="<?= in_array($currentPage, $promotionPages, true) ? 'active' : '' ?>">
                     <i class="bi bi-graph-up-arrow"></i>
@@ -108,26 +102,22 @@ $retirementPages = ['retirement'];
                     aria-controls="promotionSubmenu">
                     <i class="bi bi-chevron-down"></i>
                 </button>
-
             </div>
 
             <ul class="sidebar-submenu collapse <?= in_array($currentPage, $promotionPages, true) ? 'show' : '' ?>"
                 id="promotionSubmenu">
-
                 <li>
                     <a href="<?= $baseUrl ?>/modules/promotion/index.php"
                        class="<?= $currentPage === 'promotion' ? 'active' : '' ?>">
                         Senarai Kenaikan Pangkat
                     </a>
                 </li>
-
             </ul>
         </li>
 
         <!-- Pegawai Bersara -->
         <li class="has-submenu">
             <div class="sidebar-menu-parent">
-
                 <a href="<?= $baseUrl ?>/modules/retirement/index.php"
                    class="<?= in_array($currentPage, $retirementPages, true) ? 'active' : '' ?>">
                     <i class="bi bi-calendar-event"></i>
@@ -143,19 +133,16 @@ $retirementPages = ['retirement'];
                     aria-controls="retirementSubmenu">
                     <i class="bi bi-chevron-down"></i>
                 </button>
-
             </div>
 
             <ul class="sidebar-submenu collapse <?= in_array($currentPage, $retirementPages, true) ? 'show' : '' ?>"
                 id="retirementSubmenu">
-
                 <li>
                     <a href="<?= $baseUrl ?>/modules/retirement/index.php"
                        class="<?= $currentPage === 'retirement' ? 'active' : '' ?>">
                         Senarai Pegawai Bersara
                     </a>
                 </li>
-
             </ul>
         </li>
 
@@ -178,12 +165,43 @@ $retirementPages = ['retirement'];
         </li>
 
         <!-- Tetapan -->
-        <li>
-            <a href="<?= $baseUrl ?>/modules/settings/index.php"
-               class="<?= $currentPage === 'settings' ? 'active' : '' ?>">
-                <i class="bi bi-gear"></i>
-                <span>Tetapan</span>
-            </a>
+        <li class="has-submenu">
+            <div class="sidebar-menu-parent">
+                <a href="<?= $baseUrl ?>/modules/settings/index.php"
+                   class="<?= in_array($currentPage, ['settings', 'audit'], true) ? 'active' : '' ?>">
+                    <i class="bi bi-gear"></i>
+                    <span>Tetapan</span>
+                </a>
+
+                <button
+                    class="submenu-toggle"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#settingsSubmenu"
+                    aria-expanded="<?= in_array($currentPage, ['settings', 'audit'], true) ? 'true' : 'false' ?>"
+                    aria-controls="settingsSubmenu">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </div>
+
+            <ul class="sidebar-submenu collapse <?= in_array($currentPage, ['settings', 'audit'], true) ? 'show' : '' ?>"
+                id="settingsSubmenu">
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/settings/index.php"
+                       class="<?= $currentPage === 'settings' ? 'active' : '' ?>">
+                        Tetapan Sistem
+                    </a>
+                </li>
+
+                <?php if ((int) ($_SESSION['role_id'] ?? 0) === 1): ?>
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/audit/index.php"
+                       class="<?= $currentPage === 'audit' ? 'active' : '' ?>">
+                        Sejarah Audit Trail
+                    </a>
+                </li>
+                <?php endif; ?>
+            </ul>
         </li>
 
     </ul>
