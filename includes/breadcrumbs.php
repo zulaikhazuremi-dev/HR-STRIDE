@@ -14,17 +14,25 @@ $breadcrumbs = $breadcrumbs ?? [];
 
         <ol class="breadcrumb">
 
+            <!-- Dashboard -->
             <li class="breadcrumb-item">
-                <a href="<?= $baseUrl ?>/modules/dashboard/index.php">
+
+                <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/modules/dashboard/index.php">
                     <i class="bi bi-house"></i>
                     Dashboard
                 </a>
+
             </li>
 
+
+            <!-- Dynamic Breadcrumbs -->
             <?php foreach ($breadcrumbs as $index => $item): ?>
 
                 <?php
                 $isLast = ($index === array_key_last($breadcrumbs));
+
+                $label = $item['label'] ?? '';
+                $url = $item['url'] ?? null;
                 ?>
 
                 <?php if ($isLast): ?>
@@ -32,7 +40,19 @@ $breadcrumbs = $breadcrumbs ?? [];
                     <li class="breadcrumb-item active"
                         aria-current="page">
 
-                        <?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?>
+                        <?= htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') ?>
+
+                    </li>
+
+                <?php elseif (!empty($url)): ?>
+
+                    <li class="breadcrumb-item">
+
+                        <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>">
+
+                            <?= htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') ?>
+
+                        </a>
 
                     </li>
 
@@ -40,11 +60,7 @@ $breadcrumbs = $breadcrumbs ?? [];
 
                     <li class="breadcrumb-item">
 
-                        <a href="<?= htmlspecialchars($item['url'], ENT_QUOTES, 'UTF-8') ?>">
-
-                            <?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?>
-
-                        </a>
+                        <?= htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') ?>
 
                     </li>
 
