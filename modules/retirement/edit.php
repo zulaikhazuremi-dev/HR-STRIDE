@@ -4,8 +4,7 @@
 // MODUL PEGAWAI BERSARA (SUNTING REKOD)
 // ========================================
 
-session_start();
-
+require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 
@@ -21,6 +20,8 @@ if ($recordId && $recordId > 0) {
             'SELECT r.*, s.full_name, s.jawatan, s.gred_id, grade.gred_code,
                     s.no_jabatan, s.tarikh_lahir,
                     service.tarikh_lantikan, service.tarikh_masuk_stride,
+                    placement.placement_id, placement.cawangan_id, placement.bahagian_id,
+                    placement.unit_id, placement.lokasi_penempatan_id,
                     branch.nama_cawangan, department.nama_bahagian,
                     department_unit.nama_unit, location.nama_lokasi
              FROM staff_retirement r
@@ -70,14 +71,56 @@ if ($recordId && $recordId > 0) {
 
 $errors = [];
 $allowedStatuses = ['Akan Bersara', 'Perancangan', 'Bersara'];
+$initialRetirementDate = $retirement['tarikh_bersara'] ?? '';
+if ($initialRetirementDate === '' && !empty($retirement['tarikh_bersara_kontrak'])) {
+    $initialRetirementDate = $retirement['tarikh_bersara_kontrak'];
+} elseif (
+    $initialRetirementDate === ''
+    && !empty($retirement['tarikh_lahir'])
+    && !empty($retirement['umur_bersara'])
+) {
+    $initialRetirementDate = (new DateTimeImmutable($retirement['tarikh_lahir']))
+        ->modify('+' . (int) $retirement['umur_bersara'] . ' years')
+        ->format('Y-m-d');
+}
 $values = [
     'jenis_rekod_id' => $retirement['jenis_rekod_id'] ?? '',
     'umur_bersara' => $retirement['umur_bersara'] ?? '',
+    'tarikh_bersara' => $initialRetirementDate,
     'tarikh_bersara_kontrak' => $retirement['tarikh_bersara_kontrak'] ?? '',
-    'jenis_bersara' => $retirement['jenis_bersara'] ?? '',
     'status_pemantauan' => $retirement['status_pemantauan'] ?? 'Perancangan',
     'catatan' => $retirement['catatan'] ?? ''
 ];
+$placementValues = [
+    'cawangan_id' => (string) ($retirement['cawangan_id'] ?? ''),
+    'bahagian_id' => (string) ($retirement['bahagian_id'] ?? ''),
+    'unit_id' => (string) ($retirement['unit_id'] ?? ''),
+    'lokasi_penempatan_id' => (string) ($retirement['lokasi_penempatan_id'] ?? '')
+];
+$placementOptions = [
+    'cawangan' => [],
+    'bahagian' => [],
+    'unit' => [],
+    'lokasi_penempatan' => []
+];
+
+try {
+    $placementOptions['cawangan'] = $pdo->query(
+        'SELECT cawangan_id AS id, nama_cawangan AS nama FROM cawangan ORDER BY nama_cawangan'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $placementOptions['bahagian'] = $pdo->query(
+        'SELECT bahagian_id AS id, nama_bahagian AS nama FROM bahagian ORDER BY nama_bahagian'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $placementOptions['unit'] = $pdo->query(
+        'SELECT unit_id AS id, nama_unit AS nama FROM unit ORDER BY nama_unit'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $placementOptions['lokasi_penempatan'] = $pdo->query(
+        'SELECT lokasi_penempatan_id AS id, nama_lokasi AS nama FROM lokasi_penempatan ORDER BY nama_lokasi'
+    )->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $exception) {
+    error_log('Retirement placement options error: ' . $exception->getMessage());
+    $errors[] = 'Pilihan maklumat penempatan tidak dapat dimuatkan.';
+}
 
 // ========================================
 // 2. PROSES BORANG KEMASKINI (POST)
@@ -86,11 +129,12 @@ if (!$retirement) {
     http_response_code(404);
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $values['jenis_rekod_id'] = trim((string) ($_POST['jenis_rekod_id'] ?? ''));
-    $values['umur_bersara'] = trim((string) ($_POST['umur_bersara'] ?? ''));
-    $values['tarikh_bersara_kontrak'] = trim((string) ($_POST['tarikh_bersara_kontrak'] ?? ''));
-    $values['jenis_bersara'] = trim((string) ($_POST['jenis_bersara'] ?? ''));
+    $values['tarikh_bersara'] = trim((string) ($_POST['tarikh_bersara'] ?? ''));
     $values['status_pemantauan'] = trim((string) ($_POST['status_pemantauan'] ?? ''));
     $values['catatan'] = trim((string) ($_POST['catatan'] ?? ''));
+    foreach (array_keys($placementValues) as $field) {
+        $placementValues[$field] = trim((string) ($_POST[$field] ?? ''));
+    }
 
     // Sahkan token CSRF
     if (!stride_verify_csrf($_POST['csrf_token'] ?? null)) {
@@ -99,17 +143,19 @@ if (!$retirement) {
 
     // Sahkan jenis rekod dari jadual rujukan
     $recordTypeId = null;
+    $recordTypeName = null;
     if ($values['jenis_rekod_id'] !== '') {
         if (!ctype_digit($values['jenis_rekod_id'])) {
             $errors[] = 'Sila pilih jenis rekod yang sah.';
         } else {
             $typeCheck = $pdo->prepare(
-                'SELECT COUNT(*) FROM ref_jenis_rekod_persaraan
+                'SELECT nama_jenis_rekod FROM ref_jenis_rekod_persaraan
                  WHERE jenis_rekod_id = :id AND status_aktif = 1'
             );
             $typeCheck->execute(['id' => (int) $values['jenis_rekod_id']]);
+            $recordTypeName = $typeCheck->fetchColumn();
 
-            if ((int) $typeCheck->fetchColumn() === 0) {
+            if ($recordTypeName === false) {
                 $errors[] = 'Jenis rekod yang dipilih tidak aktif.';
             } else {
                 $recordTypeId = (int) $values['jenis_rekod_id'];
@@ -117,42 +163,47 @@ if (!$retirement) {
         }
     }
 
-    // Sahkan umur bersara (antara 18 hingga 100 tahun)
-    $retirementAge = null;
-    if ($values['umur_bersara'] !== '') {
-        $ageValue = filter_var($values['umur_bersara'], FILTER_VALIDATE_INT);
-        if ($ageValue === false || $ageValue < 18 || $ageValue > 100) {
-            $errors[] = 'Umur bersara mesti antara 18 hingga 100 tahun.';
-        } else {
-            $retirementAge = $ageValue;
-        }
+    $retirementDate = null;
+    if ($values['tarikh_bersara'] === '' || !stride_is_valid_date($values['tarikh_bersara'])) {
+        $errors[] = 'Sila masukkan tarikh bersara yang sah.';
+    } else {
+        $retirementDate = $values['tarikh_bersara'];
     }
 
-    // Sahkan format tarikh tamat kontrak (YYYY-MM-DD)
-    $contractDate = null;
-    if ($values['tarikh_bersara_kontrak'] !== '') {
-        if (!stride_is_valid_date($values['tarikh_bersara_kontrak'])) {
-            $errors[] = 'Sila masukkan tarikh tamat kontrak yang sah.';
-        } else {
-            $contractDate = $values['tarikh_bersara_kontrak'];
-        }
-    }
-
-    if (stride_text_length($values['jenis_bersara']) > 100) {
-        $errors[] = 'Jenis bersara tidak boleh melebihi 100 aksara.';
-    }
     if (!in_array($values['status_pemantauan'], $allowedStatuses, true)) {
         $errors[] = 'Sila pilih status pemantauan yang sah.';
+    }
+
+    $placementOptionMap = [
+        'cawangan_id' => 'cawangan',
+        'bahagian_id' => 'bahagian',
+        'unit_id' => 'unit',
+        'lokasi_penempatan_id' => 'lokasi_penempatan'
+    ];
+    $validatedPlacementValues = [];
+    foreach ($placementOptionMap as $field => $optionKey) {
+        $selectedId = $placementValues[$field];
+        if ($selectedId === '') {
+            $validatedPlacementValues[$field] = null;
+            continue;
+        }
+
+        $availableIds = array_map('strval', array_column($placementOptions[$optionKey], 'id'));
+        if (!ctype_digit($selectedId) || !in_array($selectedId, $availableIds, true)) {
+            $errors[] = 'Sila pilih pilihan maklumat penempatan yang sah.';
+            break;
+        }
+        $validatedPlacementValues[$field] = (int) $selectedId;
     }
 
     // Simpan perubahan jika tiada ralat
     if (!$errors) {
         try {
+            $pdo->beginTransaction();
             $update = $pdo->prepare(
                 'UPDATE staff_retirement
                  SET jenis_rekod_id = :jenis_rekod_id,
-                     umur_bersara = :umur_bersara,
-                     tarikh_bersara_kontrak = :tarikh_bersara_kontrak,
+                     tarikh_bersara = :tarikh_bersara,
                      jenis_bersara = :jenis_bersara,
                      status_pemantauan = :status_pemantauan,
                      catatan = :catatan
@@ -160,18 +211,51 @@ if (!$retirement) {
             );
             $update->execute([
                 'jenis_rekod_id' => $recordTypeId,
-                'umur_bersara' => $retirementAge,
-                'tarikh_bersara_kontrak' => $contractDate,
-                'jenis_bersara' => $values['jenis_bersara'] !== '' ? $values['jenis_bersara'] : null,
+                'tarikh_bersara' => $retirementDate,
+                'jenis_bersara' => $recordTypeName,
                 'status_pemantauan' => $values['status_pemantauan'],
                 'catatan' => $values['catatan'] !== '' ? $values['catatan'] : null,
                 'retirement_id' => (int) $retirement['retirement_id']
             ]);
 
+            $hasPlacementSelection = count(array_filter(
+                $validatedPlacementValues,
+                static function ($value) {
+                    return $value !== null;
+                }
+            )) > 0;
+            if (!empty($retirement['placement_id'])) {
+                $placementUpdate = $pdo->prepare(
+                    'UPDATE staff_placement
+                     SET cawangan_id = :cawangan_id,
+                         bahagian_id = :bahagian_id,
+                         unit_id = :unit_id,
+                         lokasi_penempatan_id = :lokasi_penempatan_id
+                     WHERE placement_id = :placement_id'
+                );
+                $placementUpdate->execute($validatedPlacementValues + [
+                    'placement_id' => (int) $retirement['placement_id']
+                ]);
+            } elseif ($hasPlacementSelection) {
+                $placementInsert = $pdo->prepare(
+                    'INSERT INTO staff_placement
+                        (staff_id, cawangan_id, bahagian_id, unit_id, lokasi_penempatan_id, start_date)
+                     VALUES (:staff_id, :cawangan_id, :bahagian_id, :unit_id, :lokasi_penempatan_id, CURRENT_DATE)'
+                );
+                $placementInsert->execute($validatedPlacementValues + [
+                    'staff_id' => (int) $retirement['staff_id']
+                ]);
+            }
+
+            $pdo->commit();
+
             $_SESSION['retirement_flash'] = 'Rekod persaraan berjaya dikemaskini.';
             header('Location: view.php?id=' . (int) $retirement['retirement_id']);
             exit;
         } catch (PDOException $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             error_log('Retirement edit save error: ' . $exception->getMessage());
             $errors[] = 'Rekod tidak dapat dikemaskini. Sila cuba lagi.';
         }
@@ -202,9 +286,12 @@ $birthDate = !empty($retirement['tarikh_lahir'])
 $staffAge = $birthDate ? $birthDate->diff($today)->y : null;
 
 // Kira pratonton tarikh bersara berdasarkan nilai semasa borang
-$previewDate = stride_is_valid_date($values['tarikh_bersara_kontrak'])
-    ? new DateTimeImmutable($values['tarikh_bersara_kontrak'])
+$previewDate = stride_is_valid_date($values['tarikh_bersara'])
+    ? new DateTimeImmutable($values['tarikh_bersara'])
     : null;
+if (!$previewDate && stride_is_valid_date($values['tarikh_bersara_kontrak'])) {
+    $previewDate = new DateTimeImmutable($values['tarikh_bersara_kontrak']);
+}
 if (!$previewDate && $birthDate && is_numeric($values['umur_bersara'])) {
     $previewDate = $birthDate->modify('+' . (int) $values['umur_bersara'] . ' years');
 }
@@ -223,10 +310,10 @@ if ($daysRemaining === null) {
 }
 
 $placementFields = [
-    'Cawangan' => $retirement['nama_cawangan'] ?? null,
-    'Bahagian' => $retirement['nama_bahagian'] ?? null,
-    'Unit' => $retirement['nama_unit'] ?? null,
-    'Lokasi' => $retirement['nama_lokasi'] ?? null
+    'Cawangan' => ['field' => 'cawangan_id', 'options' => $placementOptions['cawangan']],
+    'Bahagian' => ['field' => 'bahagian_id', 'options' => $placementOptions['bahagian']],
+    'Unit' => ['field' => 'unit_id', 'options' => $placementOptions['unit']],
+    'Lokasi' => ['field' => 'lokasi_penempatan_id', 'options' => $placementOptions['lokasi_penempatan']]
 ];
 
 $pageTitle = 'Sunting Rekod Pegawai Bersara';
@@ -267,9 +354,6 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                             </ol>
                         </nav>
                     </div>
-                    <a class="btn btn-stride-outline retirement-back-button" href="<?= $baseUrl ?>/modules/retirement/view.php?id=<?= (int) $retirement['retirement_id'] ?>">
-                        <i class="bi bi-arrow-left"></i> Kembali
-                    </a>
                 </div>
 
                 <section class="stride-card retirement-employee-card retirement-edit-employee-card">
@@ -312,15 +396,15 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                 </div>
                                 <div class="retirement-edit-row">
                                     <label for="umur_bersara">Umur Bersara</label><span>:</span>
-                                    <input class="stride-form-control retirement-edit-input" id="umur_bersara" name="umur_bersara" type="number" min="18" max="100" value="<?= stride_escape($values['umur_bersara']) ?>">
+                                    <input class="stride-form-control retirement-edit-input" id="umur_bersara" type="text" value="<?= !empty($values['umur_bersara']) ? stride_escape($values['umur_bersara'] . ' Tahun') : '—' ?>" disabled>
                                 </div>
                                 <div class="retirement-edit-row">
-                                    <label for="tarikh_bersara_preview">Tarikh Bersara</label><span>:</span>
-                                    <input class="stride-form-control retirement-edit-input" id="tarikh_bersara_preview" type="date" value="<?= $previewDate ? stride_escape($previewDate->format('Y-m-d')) : '' ?>" disabled>
+                                    <label for="tarikh_bersara">Tarikh Bersara</label><span>:</span>
+                                    <input class="stride-form-control retirement-edit-input" id="tarikh_bersara" name="tarikh_bersara" type="date" value="<?= stride_escape($values['tarikh_bersara']) ?>" required>
                                 </div>
                                 <div class="retirement-edit-row">
                                     <label for="tarikh_bersara_kontrak">Tarikh Tamat Kontrak</label><span>:</span>
-                                    <input class="stride-form-control retirement-edit-input" id="tarikh_bersara_kontrak" name="tarikh_bersara_kontrak" type="date" value="<?= stride_escape($values['tarikh_bersara_kontrak']) ?>">
+                                    <input class="stride-form-control retirement-edit-input" id="tarikh_bersara_kontrak" type="date" value="<?= stride_escape($values['tarikh_bersara_kontrak']) ?>" disabled>
                                 </div>
                                 <div class="retirement-edit-row">
                                     <label for="tarikh_lantikan">Tarikh Lantikan</label><span>:</span>
@@ -340,10 +424,6 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                     </select>
                                 </div>
                                 <div class="retirement-edit-row retirement-edit-row-stacked">
-                                    <label for="jenis_bersara">Jenis Bersara</label><span>:</span>
-                                    <input class="stride-form-control retirement-edit-input" id="jenis_bersara" name="jenis_bersara" type="text" maxlength="100" value="<?= stride_escape($values['jenis_bersara']) ?>">
-                                </div>
-                                <div class="retirement-edit-row retirement-edit-row-stacked">
                                     <label for="catatan">Catatan</label><span>:</span>
                                     <textarea class="stride-form-control retirement-edit-input" id="catatan" name="catatan" rows="2"><?= stride_escape($values['catatan']) ?></textarea>
                                 </div>
@@ -353,10 +433,15 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                         <section class="stride-card retirement-info-card retirement-edit-panel">
                             <div class="stride-card-header"><h2 class="stride-card-title">Maklumat Penempatan</h2></div>
                             <div class="retirement-edit-fields">
-                                <?php foreach ($placementFields as $placementLabel => $placementValue): ?>
+                                <?php foreach ($placementFields as $placementLabel => $placementField): ?>
                                     <div class="retirement-edit-row">
                                         <label><?= stride_escape($placementLabel) ?></label><span>:</span>
-                                        <input class="stride-form-control retirement-edit-input" type="text" value="<?= stride_escape(!empty($placementValue) ? $placementValue : 'Tidak direkodkan') ?>" disabled>
+                                        <select class="form-select stride-form-control retirement-edit-input" name="<?= stride_escape($placementField['field']) ?>" aria-label="<?= stride_escape($placementLabel) ?>">
+                                            <option value="">Tidak dipilih</option>
+                                            <?php foreach ($placementField['options'] as $option): ?>
+                                                <option value="<?= (int) $option['id'] ?>" <?= $placementValues[$placementField['field']] === (string) $option['id'] ? 'selected' : '' ?>><?= stride_escape($option['nama']) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
                                     </div>
                                 <?php endforeach; ?>
                                 <div class="retirement-edit-row">

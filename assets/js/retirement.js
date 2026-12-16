@@ -89,11 +89,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const birthDateInput = document.getElementById("tarikh_lahir");
     const retirementAgeInput = document.getElementById("umur_bersara");
     const contractDateInput = document.getElementById("tarikh_bersara_kontrak");
-    const retirementDateInput = document.getElementById("tarikh_bersara_preview");
+    const directRetirementDateInput = document.getElementById("tarikh_bersara");
+    const previewDateInput = document.getElementById("tarikh_bersara_preview");
     const retirementDateLabel = document.getElementById("retirementDateLabel");
     const retirementCountdown = document.getElementById("retirementCountdown");
 
-    if (!retirementAgeInput || !contractDateInput || !retirementDateInput) return;
+    if (!directRetirementDateInput && !previewDateInput) return;
 
     let monthNames = [];
     if (retirementDateLabel && retirementDateLabel.dataset.monthNames) {
@@ -119,11 +120,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function updateRetirementPreview() {
-        let retirementDate = parseLocalDate(contractDateInput.value);
+        let retirementDate = directRetirementDateInput
+            ? parseLocalDate(directRetirementDateInput.value)
+            : parseLocalDate(contractDateInput ? contractDateInput.value : "");
 
-        if (!retirementDate) {
+        if (!retirementDate && !directRetirementDateInput) {
             const birthDate = birthDateInput ? parseLocalDate(birthDateInput.value) : null;
-            const age = Number.parseInt(retirementAgeInput.value, 10);
+            const age = retirementAgeInput ? Number.parseInt(retirementAgeInput.value, 10) : NaN;
             if (birthDate && Number.isFinite(age)) {
                 retirementDate = new Date(birthDate.getTime());
                 retirementDate.setFullYear(retirementDate.getFullYear() + age);
@@ -131,13 +134,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!retirementDate || Number.isNaN(retirementDate.getTime())) {
-            retirementDateInput.value = "";
+            if (previewDateInput) previewDateInput.value = "";
             if (retirementDateLabel) retirementDateLabel.textContent = "—";
             if (retirementCountdown) retirementCountdown.textContent = "Tarikh bersara belum ditetapkan";
             return;
         }
 
-        retirementDateInput.value = formatInputDate(retirementDate);
+        if (previewDateInput) previewDateInput.value = formatInputDate(retirementDate);
         if (retirementDateLabel) {
             const monthName = monthNames[retirementDate.getMonth()]
                 || new Intl.DateTimeFormat("ms-MY", { month: "long" }).format(retirementDate);
@@ -154,7 +157,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    retirementAgeInput.addEventListener("input", updateRetirementPreview);
-    contractDateInput.addEventListener("input", updateRetirementPreview);
+    if (directRetirementDateInput) {
+        directRetirementDateInput.addEventListener("input", updateRetirementPreview);
+    } else {
+        if (retirementAgeInput) retirementAgeInput.addEventListener("input", updateRetirementPreview);
+        if (contractDateInput) contractDateInput.addEventListener("input", updateRetirementPreview);
+    }
     updateRetirementPreview();
 });

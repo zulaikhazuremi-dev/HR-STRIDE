@@ -37,7 +37,6 @@ $search = trim($_GET['search'] ?? '');
 $cawanganId = $_GET['cawangan'] ?? '';
 $bahagianId = $_GET['bahagian'] ?? '';
 $gredId = $_GET['gred'] ?? '';
-$kategoriId = $_GET['kategori'] ?? '';
 
 $status = $_GET['status'] ?? 'active';
 
@@ -94,17 +93,6 @@ $stmt = $pdo->query("
 ");
 
 $gredList = $stmt->fetchAll();
-
-
-// Kategori Pegawai
-$stmt = $pdo->query("
-    SELECT kategori_pegawai_id, nama_kategori
-    FROM kategori_pegawai
-    WHERE status_aktif = 1
-    ORDER BY nama_kategori
-");
-
-$kategoriList = $stmt->fetchAll();
 
 
 // ========================================
@@ -174,16 +162,6 @@ if ($gredId !== '' && ctype_digit((string) $gredId)) {
 }
 
 
-// Filter kategori
-if ($kategoriId !== '' && ctype_digit((string) $kategoriId)) {
-
-    $where[] = "s.kategori_pegawai_id = :kategori";
-
-    $params['kategori'] = (int) $kategoriId;
-
-}
-
-
 $whereSQL = '';
 
 if (!empty($where)) {
@@ -240,8 +218,6 @@ $sql = "
         g.gred_code,
         g.gred_name,
 
-        kp.nama_kategori,
-
         c.nama_cawangan,
         b.nama_bahagian
 
@@ -249,9 +225,6 @@ $sql = "
 
     LEFT JOIN gred g
         ON g.gred_id = s.gred_id
-
-    LEFT JOIN kategori_pegawai kp
-        ON kp.kategori_pegawai_id = s.kategori_pegawai_id
 
     LEFT JOIN staff_placement sp
         ON sp.staff_id = s.staff_id
@@ -447,7 +420,7 @@ require_once __DIR__ . '/../../includes/header.php';
                             </div>
 
 
-                            <div class="col-md-2">
+                            <div class="col-md-3">
 
                                 <select name="gred" class="form-select">
 
@@ -469,29 +442,7 @@ require_once __DIR__ . '/../../includes/header.php';
                             </div>
 
 
-                            <div class="col-md-2">
-
-                                <select name="kategori" class="form-select">
-
-                                    <option value="">Semua Kategori</option>
-
-                                    <?php foreach ($kategoriList as $item): ?>
-
-                                        <option
-                                            value="<?= $item['kategori_pegawai_id'] ?>"
-                                            <?= (string) $kategoriId === (string) $item['kategori_pegawai_id'] ? 'selected' : '' ?>
-                                        >
-                                            <?= stride_escape($item['nama_kategori']) ?>
-                                        </option>
-
-                                    <?php endforeach; ?>
-
-                                </select>
-
-                            </div>
-
-
-                            <div class="col-md-2">
+                            <div class="col-md-3">
 
                                 <select name="status" class="form-select">
 

@@ -26,11 +26,6 @@ $filters = [
     'position' => trim((string) ($_GET['position'] ?? ''))
 ];
 
-$reportTypes = ['all', 'staff', 'retirement', 'vacancy', 'promotion'];
-if (!in_array($filters['type'], $reportTypes, true)) {
-    $filters['type'] = 'all';
-}
-
 // Pastikan tarikh mula dan tarikh akhir mengikut format YYYY-MM-DD yang sah
 if (!stride_is_valid_date($filters['from'])) {
     $filters['from'] = $today->format('Y-01-01');
@@ -45,12 +40,45 @@ if ($filters['from'] > $filters['to']) {
 $positionOptions = [];
 $filteredStaffTotal = 0;
 $vacantTotal = 0;
+$filledTotal = 0;
+$approvedTotal = 0;
 $retirementInPeriod = 0;
 $reportRows = [];
 $reportLabel = '';
+$reportLabels = [];
+$reportTypeOptions = [];
+$reportTypeGroups = [];
+$reportLabelsByAnalysis = [];
 $tableReady = true;
 
 try {
+    $reportTypeOptions = $pdo->query(
+        'SELECT filter_key, filter_label, option_group, analysis_key
+         FROM report_filter_options
+         WHERE status_aktif = 1
+         ORDER BY sort_order, filter_label'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $validReportFilters = array_column($reportTypeOptions, 'filter_key');
+    if (!in_array($filters['type'], $validReportFilters, true)) {
+        $filters['type'] = 'all';
+    }
+
+    $reportLabels = [];
+    foreach ($reportTypeOptions as $option) {
+        $reportLabels[$option['filter_key']] = $option['filter_label'];
+        if (!empty($option['analysis_key'])) {
+            $reportLabelsByAnalysis[$option['analysis_key']] = $option['filter_label'];
+        }
+    }
+    $reportTypeGroups = [];
+    foreach ($reportTypeOptions as $option) {
+        if ($option['filter_key'] === 'all' || empty($option['analysis_key'])) {
+            continue;
+        }
+        $groupLabel = $option['option_group'] ?? '';
+        $reportTypeGroups[$groupLabel][] = $option;
+    }
+
     // Ambil senarai jawatan daripada jadual staff dan positions untuk dropdown penapis
     $positionOptions = $pdo->query(
         "SELECT DISTINCT position_name FROM (
@@ -80,21 +108,28 @@ try {
     $staffCountStatement->execute($staffParameters);
     $filteredStaffTotal = (int) $staffCountStatement->fetchColumn();
 
-    $vacancySql = "SELECT COALESCE(SUM(GREATEST(establishment.approved_count - establishment.filled_count, 0)), 0)
+    $vacancySummarySql = "SELECT
+            COALESCE(SUM(establishment.approved_count), 0) AS approved_total,
+            COALESCE(SUM(establishment.filled_count), 0) AS filled_total,
+            COALESCE(SUM(GREATEST(establishment.approved_count - establishment.filled_count, 0)), 0) AS vacant_total
         FROM position_establishments AS establishment
         INNER JOIN positions AS position ON position.position_id = establishment.position_id
         WHERE position.status_aktif = 1 AND establishment.status = 'Aktif'";
     $vacancyParameters = [];
     if ($positionFilter !== '') {
-        $vacancySql .= ' AND position.position_name = :vacancy_position';
+        $vacancySummarySql .= ' AND position.position_name = :vacancy_position';
         $vacancyParameters['vacancy_position'] = $positionFilter;
     }
-    $vacantTotalStatement = $pdo->prepare($vacancySql);
-    $vacantTotalStatement->execute($vacancyParameters);
-    $vacantTotal = (int) $vacantTotalStatement->fetchColumn();
+    $vacancySummaryStatement = $pdo->prepare($vacancySummarySql);
+    $vacancySummaryStatement->execute($vacancyParameters);
+    $vacancySummary = $vacancySummaryStatement->fetch(PDO::FETCH_ASSOC);
+    $approvedTotal = (int) ($vacancySummary['approved_total'] ?? 0);
+    $filledTotal = (int) ($vacancySummary['filled_total'] ?? 0);
+    $vacantTotal = (int) ($vacancySummary['vacant_total'] ?? 0);
 
-    // Tarikh bersara menggunakan tarikh kontrak jika ada; jika tidak, tarikh lahir + umur bersara
+    // Keutamaan kepada tarikh bersara, dengan data kontrak dan umur sebagai sandaran lama.
     $retirementDateSql = "COALESCE(
+        retirement.tarikh_bersara,
         retirement.tarikh_bersara_kontrak,
         CASE WHEN staff.tarikh_lahir IS NOT NULL AND retirement.umur_bersara IS NOT NULL
              THEN DATE_ADD(staff.tarikh_lahir, INTERVAL retirement.umur_bersara YEAR)
@@ -117,75 +152,48 @@ try {
     $retirementInPeriod = (int) $retirementCountStatement->fetchColumn();
 
     // ========================================
-    // 3. DATA JADUAL MENGIKUT JENIS LAPORAN
+    // 3. RINGKASAN SETIAP ANALISIS
     // ========================================
-    if ($filters['type'] === 'all' || $filters['type'] === 'staff') {
-        $reportLabel = 'Pekerja Mengikut Jawatan';
-        $statement = $pdo->prepare(
-            'SELECT COALESCE(NULLIF(jawatan, \'\'), \'Tidak dinyatakan\') AS report_name,
-                    COUNT(*) AS jumlah
-             FROM staff
-             WHERE is_active = 1' . $staffPositionSql . '
-             GROUP BY report_name
-             ORDER BY report_name'
-        );
-        $statement->execute($staffParameters);
-        $reportRows = $statement->fetchAll(PDO::FETCH_ASSOC);
-    } elseif ($filters['type'] === 'retirement') {
-        $reportLabel = 'Persaraan Dalam Tempoh Dipilih';
-        $statement = $pdo->prepare(
-            "SELECT COALESCE(NULLIF(retirement.status_pemantauan, ''), 'Tidak dinyatakan') AS report_name,
-                    COUNT(*) AS jumlah
-             FROM staff_retirement AS retirement
-             INNER JOIN staff ON staff.staff_id = retirement.staff_id" . $retirementWhere . '
-             GROUP BY report_name
-             ORDER BY report_name'
-        );
-        $statement->execute($retirementParameters);
-        $reportRows = $statement->fetchAll(PDO::FETCH_ASSOC);
-    } elseif ($filters['type'] === 'vacancy') {
-        $reportLabel = 'Kekosongan Mengikut Jawatan';
-        $where = " WHERE position.status_aktif = 1 AND establishment.status = 'Aktif'";
-        $parameters = [];
-        if ($positionFilter !== '') {
-            $where .= ' AND position.position_name = :position_name';
-            $parameters['position_name'] = $positionFilter;
+    $reportCatalog = [
+        ['analysis' => 'staff_job', 'type' => 'staff', 'jumlah' => $filteredStaffTotal, 'denominator' => $filteredStaffTotal, 'available' => true],
+        ['analysis' => 'staff_department', 'type' => 'staff', 'jumlah' => $filteredStaffTotal, 'denominator' => $filteredStaffTotal, 'available' => true],
+        ['analysis' => 'staff_grade', 'type' => 'staff', 'jumlah' => $filteredStaffTotal, 'denominator' => $filteredStaffTotal, 'available' => true],
+        ['analysis' => 'retirement_year', 'type' => 'retirement', 'jumlah' => $retirementInPeriod, 'denominator' => $filteredStaffTotal, 'available' => true],
+        ['analysis' => 'staff_location', 'type' => 'staff', 'jumlah' => $filteredStaffTotal, 'denominator' => $filteredStaffTotal, 'available' => true],
+        ['analysis' => 'vacancy_filling', 'type' => 'vacancy', 'jumlah' => $filledTotal, 'denominator' => $approvedTotal, 'available' => true],
+        ['analysis' => 'vacancy_grade', 'type' => 'vacancy', 'jumlah' => $vacantTotal, 'denominator' => $approvedTotal, 'available' => true],
+        ['analysis' => 'vacancy_department', 'type' => 'vacancy', 'jumlah' => $vacantTotal, 'denominator' => $approvedTotal, 'available' => true],
+        ['analysis' => 'employment_category', 'type' => 'staff', 'jumlah' => null, 'denominator' => null, 'available' => false],
+        ['analysis' => 'promotion', 'type' => 'promotion', 'jumlah' => null, 'denominator' => null, 'available' => false]
+    ];
+
+    foreach ($reportCatalog as &$report) {
+        $report['report_name'] = $reportLabelsByAnalysis[$report['analysis']] ?? $report['analysis'];
+    }
+    unset($report);
+    $reportLabel = $reportLabels[$filters['type']] ?? $filters['type'];
+
+    foreach ($reportCatalog as $report) {
+        if (
+            $filters['type'] === 'all'
+            || $report['type'] === $filters['type']
+            || $report['analysis'] === $filters['type']
+        ) {
+            $report['peratus'] = $report['available'] && (int) $report['denominator'] > 0
+                ? ((int) $report['jumlah'] / (int) $report['denominator']) * 100
+                : ($report['available'] ? 0 : null);
+            $reportRows[] = $report;
         }
-        $statement = $pdo->prepare(
-            'SELECT position.position_name AS report_name,
-                    SUM(GREATEST(establishment.approved_count - establishment.filled_count, 0)) AS jumlah
-             FROM positions AS position
-             INNER JOIN position_establishments AS establishment
-                ON establishment.position_id = position.position_id' . $where . '
-             GROUP BY position.position_id, position.position_name
-             ORDER BY position.position_name'
-        );
-        $statement->execute($parameters);
-        $reportRows = $statement->fetchAll(PDO::FETCH_ASSOC);
-    } else {
-        $reportLabel = 'Kenaikan Pangkat';
     }
 } catch (PDOException $exception) {
     $tableReady = false;
     error_log('Reports module error: ' . $exception->getMessage());
 }
 
-// Kira jumlah keseluruhan dan peratusan bagi setiap baris laporan
-$totalReportRows = 0;
-foreach ($reportRows as $reportRow) {
-    $totalReportRows += (int) $reportRow['jumlah'];
-}
-
-foreach ($reportRows as $index => $reportRow) {
-    $reportRows[$index]['peratus'] = $totalReportRows > 0
-        ? ((int) $reportRow['jumlah'] / $totalReportRows) * 100
-        : 0;
-}
-
 // ========================================
 // 4. EKSPORT CSV (JIKA DIMINTA)
 // ========================================
-if (isset($_GET['export']) && $_GET['export'] === 'csv' && $filters['type'] !== 'promotion') {
+if ($tableReady && isset($_GET['export']) && $_GET['export'] === 'csv' && $filters['type'] !== 'promotion') {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="laporan-hr-stride.csv"');
     $output = fopen('php://output', 'w');
@@ -193,7 +201,12 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv' && $filters['type'] !== 
     fwrite($output, "\xEF\xBB\xBF");
     fputcsv($output, ['Bil.', 'Nama Laporan', 'Jumlah', 'Peratus (%)']);
     foreach ($reportRows as $index => $row) {
-        fputcsv($output, [$index + 1, $row['report_name'], (int) $row['jumlah'], number_format($row['peratus'], 1)]);
+        fputcsv($output, [
+            $index + 1,
+            $row['report_name'],
+            $row['available'] ? (int) $row['jumlah'] : 'Data belum tersedia',
+            $row['available'] ? number_format((float) $row['peratus'], 1) : '—'
+        ]);
     }
     fclose($output);
     exit;
@@ -244,11 +257,18 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                     <div class="reports-filter-field">
                         <label for="reportType">Jenis Laporan</label>
                         <select class="form-select stride-form-control" id="reportType" name="type">
-                            <option value="all" <?= $filters['type'] === 'all' ? 'selected' : '' ?>>Semua</option>
-                            <option value="staff" <?= $filters['type'] === 'staff' ? 'selected' : '' ?>>Pekerja</option>
-                            <option value="promotion" <?= $filters['type'] === 'promotion' ? 'selected' : '' ?>>Kenaikan Pangkat</option>
-                            <option value="retirement" <?= $filters['type'] === 'retirement' ? 'selected' : '' ?>>Persaraan</option>
-                            <option value="vacancy" <?= $filters['type'] === 'vacancy' ? 'selected' : '' ?>>Jawatan Kosong</option>
+                            <option value="all" <?= $filters['type'] === 'all' ? 'selected' : '' ?>><?= stride_escape($reportLabels['all'] ?? 'Semua Analisis') ?></option>
+                            <?php foreach ($reportTypeGroups as $groupLabel => $options): ?>
+                                <?php if ($groupLabel !== ''): ?>
+                                    <optgroup label="<?= stride_escape($groupLabel) ?>">
+                                <?php endif; ?>
+                                <?php foreach ($options as $option): ?>
+                                    <option value="<?= stride_escape($option['filter_key']) ?>" <?= $filters['type'] === $option['filter_key'] ? 'selected' : '' ?>><?= stride_escape($option['filter_label']) ?></option>
+                                <?php endforeach; ?>
+                                <?php if ($groupLabel !== ''): ?>
+                                    </optgroup>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="reports-filter-field reports-date-range">
@@ -277,15 +297,13 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
 
             <section class="stride-card reports-table-card" aria-label="Senarai laporan">
                 <div class="reports-table-heading">
-                    <h2 class="reports-section-title"><i class="bi bi-file-earmark-bar-graph-fill"></i> <?= stride_escape($filters['type'] === 'all' ? 'Laporan Pekerja' : 'Laporan ' . $reportLabel) ?></h2>
+                    <h2 class="reports-section-title"><i class="bi bi-file-earmark-bar-graph-fill"></i> <?= stride_escape($filters['type'] === 'all' ? 'Senarai Analisis' : $reportLabel) ?></h2>
                     <?php if ($filters['type'] !== 'promotion' && $tableReady): ?>
                         <a class="btn btn-stride-outline reports-export" href="<?= stride_escape($exportUrl) ?>"><i class="bi bi-download"></i> Muat Turun CSV</a>
                     <?php endif; ?>
                 </div>
                 <?php if (!$tableReady): ?>
                     <div class="reports-empty"><i class="bi bi-exclamation-triangle"></i><span>Jadual pangkalan data laporan belum tersedia sepenuhnya. Pastikan semua migrasi SQL telah dijalankan.</span></div>
-                <?php elseif ($filters['type'] === 'promotion'): ?>
-                    <div class="reports-empty"><i class="bi bi-info-circle"></i><span>Data kenaikan pangkat belum boleh dilaporkan kerana pangkalan data belum mempunyai jadual rekod kenaikan pangkat.</span></div>
                 <?php else: ?>
                     <div class="stride-table-container stride-table-wrap-flush">
                         <table class="stride-table stride-table-compact reports-table">
@@ -294,10 +312,12 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                 <?php if ($reportRows): ?>
                                     <?php foreach ($reportRows as $index => $row): ?>
                                         <?php
-                                        $detailType = $filters['type'] === 'all' ? 'staff' : $filters['type'];
+                                        $detailType = $row['type'];
                                         $detailUrl = 'view.php?' . http_build_query([
                                             'type' => $detailType,
+                                            'analysis' => $row['analysis'],
                                             'group' => $row['report_name'],
+                                            'return_type' => $filters['type'],
                                             'from' => $filters['from'],
                                             'to' => $filters['to'],
                                             'position' => $filters['position']
@@ -306,18 +326,22 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                         <tr>
                                             <td><?= $index + 1 ?></td>
                                             <td><?= stride_escape($row['report_name']) ?></td>
-                                            <td><?= number_format((int) $row['jumlah']) ?></td>
-                                            <td><?= number_format((float) $row['peratus'], 1) ?>%</td>
+                                            <td><?= $row['available'] ? number_format((int) $row['jumlah']) : '—' ?></td>
+                                            <td><?= $row['available'] ? number_format((float) $row['peratus'], 1) . '%' : '—' ?></td>
                                             <td>
-                                                <div class="stride-table-actions reports-row-actions">
-                                                    <a
-                                                        class="stride-table-action stride-table-action-view"
-                                                        href="<?= stride_escape($detailUrl) ?>"
-                                                        title="Lihat laporan"
-                                                        aria-label="Lihat laporan <?= stride_escape($row['report_name']) ?>">
-                                                        <i class="bi bi-eye"></i>
-                                                    </a>
-                                                </div>
+                                                <?php if ($row['available']): ?>
+                                                    <div class="stride-table-actions reports-row-actions">
+                                                        <a
+                                                            class="stride-table-action stride-table-action-view"
+                                                            href="<?= stride_escape($detailUrl) ?>"
+                                                            title="Lihat laporan"
+                                                            aria-label="Lihat laporan <?= stride_escape($row['report_name']) ?>">
+                                                            <i class="bi bi-eye"></i>
+                                                        </a>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <span class="reports-unavailable-label">Data belum tersedia</span>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

@@ -7,6 +7,28 @@
  * ==========================================
  */
 
+function stride_base_url()
+{
+    $projectPath = realpath(__DIR__ . '/..');
+    $documentPath = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+
+    if ($projectPath === false || $documentPath === false) {
+        return '';
+    }
+
+    if (strncasecmp($projectPath, $documentPath, strlen($documentPath)) !== 0) {
+        return '';
+    }
+
+    $relativePath = substr($projectPath, strlen($documentPath));
+    if ($relativePath !== '' && $relativePath[0] !== DIRECTORY_SEPARATOR) {
+        return '';
+    }
+
+    $baseUrl = '/' . trim(str_replace(DIRECTORY_SEPARATOR, '/', $relativePath), '/');
+    return $baseUrl === '/' ? '' : $baseUrl;
+}
+
 
 /**
  * 1. Escape HTML output

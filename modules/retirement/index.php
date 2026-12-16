@@ -4,8 +4,7 @@
 // MODUL PEGAWAI BERSARA (SENARAI)
 // ========================================
 
-session_start();
-
+require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 
@@ -68,6 +67,7 @@ $schemaReady = true;
 
 // Tarikh bersara menggunakan tarikh kontrak jika ada; jika tiada, kira dari tarikh lahir + umur bersara
 $retirementDateSql = "COALESCE(
+    r.tarikh_bersara,
     r.tarikh_bersara_kontrak,
     CASE
         WHEN s.tarikh_lahir IS NOT NULL AND r.umur_bersara IS NOT NULL
@@ -187,7 +187,7 @@ try {
 
     // Ambil senarai rekod untuk halaman semasa
     $listSql = "SELECT r.retirement_id, r.staff_id, r.jenis_rekod_id, r.umur_bersara,
-                       r.tarikh_bersara_kontrak, r.jenis_bersara,
+                       r.tarikh_bersara_kontrak,
                        r.status_pemantauan, r.catatan, jrp.nama_jenis_rekod,
                        s.full_name, s.jawatan, s.no_jabatan, s.gred_id,
                        grade.gred_code,
@@ -231,12 +231,12 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
         <main class="page-content stride-module-content">
             <?php require dirname(__DIR__, 2) . '/includes/breadcrumbs.php'; ?>
 
-            <div class="page-header stride-module-heading">
+            <header class="page-header stride-module-heading">
                 <div>
                     <h1>PEGAWAI BERSARA</h1>
                     <p>Pemantauan Persaraan Pegawai</p>
                 </div>
-            </div>
+            </header>
 
             <?php if ($flashMessage !== ''): ?>
                 <div class="stride-alert <?= $flashType === 'success' ? 'stride-alert-success' : 'stride-alert-danger' ?> retirement-flash" id="retirementFlash" role="status"><?= stride_escape($flashMessage) ?></div>
@@ -267,46 +267,53 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
             </section>
 
             <section class="stride-card stride-panel" aria-label="Senarai pegawai bersara">
-                <form class="retirement-filters" method="get" action="">
-                    <label class="stride-search-box">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <span class="visually-hidden">Cari pegawai</span>
-                        <input type="search" name="search" value="<?= stride_escape($filters['search']) ?>" placeholder="Cari nama/jawatan/gred...">
-                    </label>
+                <div class="retirement-toolbar">
+                    <form class="retirement-filters" method="get" action="">
+                        <label class="stride-search-box">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span class="visually-hidden">Cari pegawai</span>
+                            <input type="search" name="search" value="<?= stride_escape($filters['search']) ?>" placeholder="Cari nama/jawatan/gred...">
+                        </label>
 
-                    <select class="form-select stride-form-control retirement-filter-select" name="year" aria-label="Tahun bersara">
-                        <option value="">Tahun Bersara</option>
-                        <?php foreach ($years as $year): ?>
-                            <option value="<?= (int) $year ?>" <?= $filters['year'] === (string) $year ? 'selected' : '' ?>><?= (int) $year ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                        <select class="form-select stride-form-control retirement-filter-select" name="year" aria-label="Tahun bersara">
+                            <option value="">Tahun Bersara</option>
+                            <?php foreach ($years as $year): ?>
+                                <option value="<?= (int) $year ?>" <?= $filters['year'] === (string) $year ? 'selected' : '' ?>><?= (int) $year ?></option>
+                            <?php endforeach; ?>
+                        </select>
 
-                    <select class="form-select stride-form-control retirement-filter-select" name="jenis_rekod_id" aria-label="Jenis bersara">
-                        <option value="">Jenis Bersara</option>
-                        <?php foreach ($recordTypes as $recordType): ?>
-                            <option value="<?= (int) $recordType['jenis_rekod_id'] ?>" <?= $filters['jenis_rekod_id'] === (string) $recordType['jenis_rekod_id'] ? 'selected' : '' ?>><?= stride_escape($recordType['nama_jenis_rekod']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                        <select class="form-select stride-form-control retirement-filter-select" name="jenis_rekod_id" aria-label="Jenis rekod">
+                            <option value="">Jenis Rekod</option>
+                            <?php foreach ($recordTypes as $recordType): ?>
+                                <option value="<?= (int) $recordType['jenis_rekod_id'] ?>" <?= $filters['jenis_rekod_id'] === (string) $recordType['jenis_rekod_id'] ? 'selected' : '' ?>><?= stride_escape($recordType['nama_jenis_rekod']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
 
-                    <select class="form-select stride-form-control retirement-filter-select" name="gred" aria-label="Gred">
-                        <option value="">Gred</option>
-                        <?php foreach ($grades as $grade): ?>
-                            <option value="<?= stride_escape($grade) ?>" <?= $filters['gred'] === (string) $grade ? 'selected' : '' ?>><?= stride_escape($grade) ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                        <select class="form-select stride-form-control retirement-filter-select" name="gred" aria-label="Gred">
+                            <option value="">Gred</option>
+                            <?php foreach ($grades as $grade): ?>
+                                <option value="<?= stride_escape($grade) ?>" <?= $filters['gred'] === (string) $grade ? 'selected' : '' ?>><?= stride_escape($grade) ?></option>
+                            <?php endforeach; ?>
+                        </select>
 
-                    <select class="form-select stride-form-control retirement-filter-select" name="status" aria-label="Status">
-                        <option value="">Status</option>
-                        <?php foreach ($allowedStatuses as $status): ?>
-                            <option value="<?= stride_escape($status) ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= stride_escape($status) ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                        <select class="form-select stride-form-control retirement-filter-select" name="status" aria-label="Status">
+                            <option value="">Status</option>
+                            <?php foreach ($allowedStatuses as $status): ?>
+                                <option value="<?= stride_escape($status) ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= stride_escape($status) ?></option>
+                            <?php endforeach; ?>
+                        </select>
 
-                    <button class="btn btn-stride retirement-filter-submit" type="submit">Tapis</button>
-                    <?php if ($hasActiveFilters): ?>
-                        <a class="retirement-reset" href="<?= stride_escape(strtok($_SERVER['REQUEST_URI'], '?')) ?>">Set semula</a>
+                        <button class="btn btn-stride retirement-filter-submit" type="submit">Tapis</button>
+                        <?php if ($hasActiveFilters): ?>
+                            <a class="retirement-reset" href="<?= stride_escape(strtok($_SERVER['REQUEST_URI'], '?')) ?>">Set semula</a>
+                        <?php endif; ?>
+                    </form>
+                    <?php if ($schemaReady): ?>
+                        <a class="btn btn-stride retirement-add-button" href="<?= $baseUrl ?>/modules/retirement/add.php">
+                            <i class="bi bi-plus-lg"></i> Tambah Rekod
+                        </a>
                     <?php endif; ?>
-                </form>
+                </div>
 
                 <?php if (!$schemaReady): ?>
                     <div class="stride-alert stride-alert-info retirement-setup-notice" role="status">
@@ -327,7 +334,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                 <th>Jawatan</th>
                                 <th>Gred</th>
                                 <th>Tarikh Bersara</th>
-                                <th>Tahun</th>
+                                <th>Jenis Rekod</th>
                                 <th>Status</th>
                                 <th>Tindakan</th>
                             </tr>
@@ -343,9 +350,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                     ][$retirement['status_pemantauan']] ?? 'planning';
                                     $grade = $retirement['gred_code'] ?: $retirement['gred_id'] ?: '—';
                                     $retirementDate = $retirement['retirement_date'];
-                                    $retirementYear = $retirementDate
-                                        ? (new DateTimeImmutable($retirementDate))->format('Y')
-                                        : '—';
+                                    $recordTypeName = $retirement['nama_jenis_rekod'] ?: '—';
                                     ?>
                                     <tr>
                                         <td><?= ($currentPageNumber - 1) * $perPage + $index + 1 ?></td>
@@ -356,7 +361,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                         <td><?= stride_escape($retirement['jawatan'] ?: '—') ?></td>
                                         <td><?= stride_escape($grade) ?></td>
                                         <td><?= stride_escape(stride_format_date($retirementDate, 'd/m/Y')) ?></td>
-                                        <td><?= stride_escape($retirementYear) ?></td>
+                                        <td><?= stride_escape($recordTypeName) ?></td>
                                         <td><span class="stride-badge stride-badge-<?= stride_escape($statusClass) ?>"><?= stride_escape($retirement['status_pemantauan']) ?></span></td>
                                         <td>
                                             <div class="stride-table-actions">

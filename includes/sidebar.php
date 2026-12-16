@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 $currentPage = $currentPage ?? 'dashboard';
 
@@ -33,6 +33,11 @@ $currentPage = $currentPage ?? 'dashboard';
         <li>
             <a href="<?= $baseUrl ?>/modules/retirement/index.php" class="<?= $currentPage === 'retirement' ? 'active' : '' ?>">
                 <i class="bi bi-calendar-event"></i><span>Pegawai Bersara</span>
+            </a>
+        </li>
+        <li>
+            <a href="<?= $baseUrl ?>/modules/service_changes/index.php" class="<?= $currentPage === 'service_changes' ? 'active' : '' ?>">
+                <i class="bi bi-arrow-left-right"></i><span>Perubahan Perkhidmatan</span>
             </a>
         </li>
         <li>

@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("vacancyAction").value = mode;
         document.getElementById("vacancyId").value = values.id || "";
         document.getElementById("vacancyName").value = values.name || "";
+        document.getElementById("vacancyLocation").value = values.location || "";
         document.getElementById("vacancyTotal").value = values.total || "";
         document.getElementById("vacancyFilled").value = values.filled || "";
         document.getElementById("vacancyActionType").value = values.action || "";
@@ -44,6 +45,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const values = JSON.parse(vacancyForm.dataset.initialValues || "{}");
         document.getElementById("vacancyName").value = values.name || "";
+        document.getElementById("vacancyLocation").value = values.location || "";
         document.getElementById("vacancyTotal").value = values.total || "";
         document.getElementById("vacancyFilled").value = values.filled || "";
         document.getElementById("vacancyActionType").value = values.action || "";
@@ -89,6 +91,7 @@ document.addEventListener("DOMContentLoaded", function () {
             openVacancyForm("update", {
                 id: button.dataset.id,
                 name: button.dataset.name,
+                location: button.dataset.location,
                 total: button.dataset.total,
                 filled: button.dataset.filled,
                 action: button.dataset.action,
@@ -105,6 +108,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.getElementById("vacancyTotal").addEventListener("input", updateVacantCount);
     document.getElementById("vacancyFilled").addEventListener("input", updateVacantCount);
+    document.getElementById("vacancyLocationFilter").addEventListener("change", function () {
+        this.form.submit();
+    });
     vacancyForm.addEventListener("reset", resetVacancyForm);
     vacancyForm.addEventListener("submit", validateVacancyForm);
 

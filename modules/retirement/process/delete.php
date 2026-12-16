@@ -4,8 +4,7 @@
 // PROSES PADAM REKOD PEGAWAI BERSARA
 // ========================================
 
-session_start();
-
+require_once dirname(__DIR__, 3) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 3) . '/includes/functions.php';
 require_once dirname(__DIR__, 3) . '/config/database.php';
 

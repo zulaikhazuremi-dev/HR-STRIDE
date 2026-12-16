@@ -17,6 +17,10 @@ $pageCSS = ['vacancy.css'];
 $pageJS = ['vacancy.js'];
 
 $search = trim((string) ($_GET['search'] ?? ''));
+$locationFilter = trim((string) ($_GET['location'] ?? ''));
+if ($locationFilter !== 'unassigned' && $locationFilter !== '' && !ctype_digit($locationFilter)) {
+    $locationFilter = '';
+}
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $perPage = 10;
 
@@ -33,6 +37,18 @@ $flash = $_SESSION['vacancy_flash'] ?? '';
 $flashType = $_SESSION['vacancy_flash_type'] ?? 'info';
 unset($_SESSION['vacancy_flash'], $_SESSION['vacancy_flash_type']);
 
+$locationOptions = $pdo->query(
+    'SELECT lokasi_penempatan_id, nama_lokasi
+     FROM lokasi_penempatan
+     WHERE status_aktif = 1
+     ORDER BY nama_lokasi'
+)->fetchAll(PDO::FETCH_ASSOC);
+$availableLocationIds = array_map('strval', array_column($locationOptions, 'lokasi_penempatan_id'));
+if ($locationFilter !== '' && $locationFilter !== 'unassigned'
+    && !in_array($locationFilter, $availableLocationIds, true)) {
+    $locationFilter = '';
+}
+
 $flashClasses = [
     'success' => 'stride-alert-success',
     'error' => 'stride-alert-danger',
@@ -44,7 +60,14 @@ $flashClass = $flashClasses[$flashType] ?? $flashClasses['info'];
 // 1. PROSES BORANG (TAMBAH / KEMASKINI / PADAM)
 // ========================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $redirect = 'index.php' . ($search !== '' ? '?search=' . rawurlencode($search) : '');
+    $redirectParameters = [];
+    if ($search !== '') {
+        $redirectParameters['search'] = $search;
+    }
+    if ($locationFilter !== '') {
+        $redirectParameters['location'] = $locationFilter;
+    }
+    $redirect = 'index.php' . ($redirectParameters ? '?' . http_build_query($redirectParameters) : '');
 
     // Sahkan token CSRF terlebih dahulu
     if (!stride_verify_csrf($_POST['csrf_token'] ?? null)) {
@@ -108,6 +131,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $filled = filter_var($_POST['jumlah_isi'] ?? null, FILTER_VALIDATE_INT);
             $actionType = trim((string) ($_POST['tindakan'] ?? ''));
             $note = trim((string) ($_POST['catatan'] ?? ''));
+            $locationValue = trim((string) ($_POST['lokasi_penempatan_id'] ?? ''));
+            $invalidLocation = !ctype_digit($locationValue)
+                || !in_array($locationValue, $availableLocationIds, true);
+            $locationId = $invalidLocation ? null : (int) $locationValue;
 
             $nameLength = stride_text_length($name);
             $noteLength = stride_text_length($note);
@@ -116,11 +143,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $invalidNumbers = ($total === false || $filled === false || $total < 0 || $filled < 0 || $filled > $total);
             $invalidAction = !in_array($actionType, $allowedActions, true);
             $invalidNote = ($noteLength > 2000);
-
-            if ($invalidName || $invalidNumbers || $invalidAction || $invalidNote) {
+            if ($invalidName || $invalidNumbers || $invalidAction || $invalidNote || $invalidLocation) {
                 throw new RuntimeException(
                     'Pastikan semua maklumat sah, jumlah isi tidak melebihi perjawatan, ' .
-                    'nama tidak melebihi 150 aksara dan catatan tidak melebihi 2000 aksara.'
+                    'nama dan catatan tidak melebihi had, serta pilih lokasi penempatan yang tersedia.'
                 );
             }
 
@@ -140,11 +166,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $statement = $pdo->prepare(
                     'INSERT INTO position_establishments
-                        (position_id, approved_count, filled_count, tindakan, catatan)
-                     VALUES (:position_id, :total, :filled, :action, :note)'
+                        (position_id, lokasi_penempatan_id, approved_count, filled_count, tindakan, catatan)
+                     VALUES (:position_id, :location_id, :total, :filled, :action, :note)'
                 );
                 $statement->execute([
                     'position_id' => $positionId,
+                    'location_id' => $locationId,
                     'total' => $total,
                     'filled' => $filled,
                     'action' => $actionType,
@@ -188,13 +215,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $statement = $pdo->prepare(
                     'UPDATE position_establishments
-                     SET approved_count = :total,
+                     SET lokasi_penempatan_id = :location_id,
+                         approved_count = :total,
                          filled_count = :filled,
                          tindakan = :action,
                          catatan = :note
                      WHERE establishment_id = :id'
                 );
                 $statement->execute([
+                    'location_id' => $locationId,
                     'total' => $total,
                     'filled' => $filled,
                     'action' => $actionType,
@@ -240,18 +269,28 @@ $vacantTotal = 0;
 $filteredCount = 0;
 $totalPages = 1;
 $tableReady = true;
+$locationWhere = '';
+$locationParameters = [];
+if ($locationFilter === 'unassigned') {
+    $locationWhere = ' AND establishment.lokasi_penempatan_id IS NULL';
+} elseif ($locationFilter !== '') {
+    $locationWhere = ' AND establishment.lokasi_penempatan_id = :location_id';
+    $locationParameters['location_id'] = (int) $locationFilter;
+}
 
 try {
     // Kira jumlah keseluruhan untuk kad ringkasan
-    $summary = $pdo->query(
+    $summaryStatement = $pdo->prepare(
         'SELECT COALESCE(SUM(establishment.approved_count), 0) AS total_positions,
                 COALESCE(SUM(establishment.filled_count), 0) AS total_filled
          FROM position_establishments AS establishment
          INNER JOIN positions AS position
             ON position.position_id = establishment.position_id
          WHERE position.status_aktif = 1
-           AND establishment.status = \'Aktif\''
-    )->fetch();
+           AND establishment.status = \'Aktif\'' . $locationWhere
+    );
+    $summaryStatement->execute($locationParameters);
+    $summary = $summaryStatement->fetch();
 
     $perjawatanTotal = (int) $summary['total_positions'];
     $filledTotal = (int) $summary['total_filled'];
@@ -264,14 +303,18 @@ try {
          INNER JOIN positions AS position
             ON position.position_id = establishment.position_id
          WHERE position.status_aktif = 1
-           AND establishment.status = \'Aktif\'';
+           AND establishment.status = \'Aktif\'' . $locationWhere;
 
     if ($search !== '') {
         $countQuery .= ' AND position.position_name LIKE :search';
     }
 
     $countStatement = $pdo->prepare($countQuery);
-    $countStatement->execute($search !== '' ? ['search' => '%' . $search . '%'] : []);
+    $countParameters = $locationParameters;
+    if ($search !== '') {
+        $countParameters['search'] = '%' . $search . '%';
+    }
+    $countStatement->execute($countParameters);
     $filteredCount = (int) $countStatement->fetchColumn();
 
     $totalPages = max(1, (int) ceil($filteredCount / $perPage));
@@ -281,6 +324,8 @@ try {
     $listQuery =
         'SELECT establishment.establishment_id,
                 position.position_name AS nama_jawatan,
+                location.nama_lokasi,
+                establishment.lokasi_penempatan_id,
                 establishment.approved_count AS jumlah_perjawatan,
                 establishment.filled_count AS jumlah_isi,
                 establishment.tindakan,
@@ -288,8 +333,10 @@ try {
          FROM position_establishments AS establishment
          INNER JOIN positions AS position
             ON position.position_id = establishment.position_id
+         LEFT JOIN lokasi_penempatan AS location
+            ON location.lokasi_penempatan_id = establishment.lokasi_penempatan_id
          WHERE position.status_aktif = 1
-           AND establishment.status = \'Aktif\'';
+           AND establishment.status = \'Aktif\'' . $locationWhere;
 
     if ($search !== '') {
         $listQuery .= ' AND position.position_name LIKE :search';
@@ -300,6 +347,9 @@ try {
 
     if ($search !== '') {
         $listStatement->bindValue(':search', '%' . $search . '%');
+    }
+    if ($locationFilter !== '' && $locationFilter !== 'unassigned') {
+        $listStatement->bindValue(':location_id', (int) $locationFilter, PDO::PARAM_INT);
     }
     $listStatement->bindValue(':limit', $perPage, PDO::PARAM_INT);
     $listStatement->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
@@ -378,16 +428,26 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
 
             <section class="stride-card stride-panel vacancy-panel" aria-label="Senarai jawatan">
                 <div class="vacancy-toolbar">
-                    <form method="get" class="stride-search-box vacancy-search">
-                        <label class="visually-hidden" for="vacancySearch">Cari jawatan</label>
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <input
-                            id="vacancySearch"
-                            type="search"
-                            name="search"
-                            value="<?= stride_escape($search) ?>"
-                            placeholder="Cari jawatan..."
-                        >
+                    <form method="get" class="vacancy-filters">
+                        <label class="stride-search-box vacancy-search">
+                            <span class="visually-hidden">Cari jawatan</span>
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <input
+                                id="vacancySearch"
+                                type="search"
+                                name="search"
+                                value="<?= stride_escape($search) ?>"
+                                placeholder="Cari jawatan..."
+                            >
+                        </label>
+                        <label class="visually-hidden" for="vacancyLocationFilter">Tapis mengikut lokasi</label>
+                        <select class="form-select stride-form-control vacancy-location-filter" id="vacancyLocationFilter" name="location" aria-label="Tapis mengikut lokasi">
+                            <option value="">Semua Lokasi</option>
+                            <option value="unassigned" <?= $locationFilter === 'unassigned' ? 'selected' : '' ?>>Belum ditetapkan</option>
+                            <?php foreach ($locationOptions as $locationOption): ?>
+                                <option value="<?= (int) $locationOption['lokasi_penempatan_id'] ?>" <?= $locationFilter === (string) $locationOption['lokasi_penempatan_id'] ? 'selected' : '' ?>><?= stride_escape($locationOption['nama_lokasi']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </form>
                     <button class="btn btn-stride vacancy-add-button" type="button" data-open-vacancy-form>
                         <i class="bi bi-plus-lg"></i> Tambah Jawatan
@@ -399,6 +459,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                             <tr>
                                 <th>BIL</th>
                                 <th>Jawatan</th>
+                                <th>Lokasi</th>
                                 <th>Perjawatan</th>
                                 <th>Isi</th>
                                 <th>Kosong</th>
@@ -418,6 +479,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                     <tr>
                                         <td><?= (($page - 1) * $perPage) + $index + 1 ?></td>
                                         <td><?= stride_escape($positionName) ?></td>
+                                        <td><?= stride_escape($position['nama_lokasi'] ?: 'Belum ditetapkan') ?></td>
                                         <td><?= number_format($positionTotal) ?></td>
                                         <td><?= number_format($positionFilled) ?></td>
                                         <td><?= number_format($positionVacant) ?></td>
@@ -429,6 +491,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                                     data-edit-vacancy
                                                     data-id="<?= $positionId ?>"
                                                     data-name="<?= stride_escape($positionName) ?>"
+                                                    data-location="<?= $position['lokasi_penempatan_id'] !== null ? (int) $position['lokasi_penempatan_id'] : '' ?>"
                                                     data-total="<?= $positionTotal ?>"
                                                     data-filled="<?= $positionFilled ?>"
                                                     data-action="<?= stride_escape($position['tindakan']) ?>"
@@ -456,7 +519,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="6" class="vacancy-empty">
+                                    <td colspan="7" class="vacancy-empty">
                                         <?= $tableReady ? 'Tiada jawatan ditemui.' : 'Senarai akan dipaparkan selepas jadual disediakan.' ?>
                                     </td>
                                 </tr>
@@ -476,6 +539,9 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                 $query = ['page' => $pageNumber];
                                 if ($search !== '') {
                                     $query['search'] = $search;
+                                }
+                                if ($locationFilter !== '') {
+                                    $query['location'] = $locationFilter;
                                 }
                                 ?>
                                 <a
@@ -524,6 +590,15 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                     placeholder="Contoh: Jurutera Perisian"
                     required
                 >
+            </div>
+            <div class="vacancy-form-field">
+                <label for="vacancyLocation">Lokasi Penempatan <span>*</span></label>
+                <select class="form-select stride-form-control" id="vacancyLocation" name="lokasi_penempatan_id" required>
+                    <option value="">Pilih lokasi penempatan</option>
+                    <?php foreach ($locationOptions as $locationOption): ?>
+                        <option value="<?= (int) $locationOption['lokasi_penempatan_id'] ?>"><?= stride_escape($locationOption['nama_lokasi']) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div class="vacancy-form-field">
                 <label for="vacancyTotal">Perjawatan <span>*</span></label>

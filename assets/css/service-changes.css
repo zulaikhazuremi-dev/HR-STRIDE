@@ -1,0 +1,230 @@
+/* =========================================
+   HR STRIDE - MODUL PERUBAHAN PERKHIDMATAN
+   ========================================= */
+
+
+/* =========================================
+   1. BAR CARIAN, PENAPIS & TAMBAH REKOD
+   ========================================= */
+
+.service-changes-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px 12px;
+}
+
+.service-changes-filters {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.service-changes-search {
+    flex: 1 1 220px;
+}
+
+.service-changes-filters .service-changes-select {
+    flex: 0 1 230px;
+    width: auto;
+    min-width: 170px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 28px 0 10px;
+    font-size: 11px;
+}
+
+.service-changes-filter-submit {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.service-changes-reset {
+    color: #607083;
+    font-size: 11px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.service-changes-reset:hover {
+    text-decoration: underline;
+}
+
+.service-changes-add-button {
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   2. JADUAL SENARAI PERUBAHAN PERKHIDMATAN
+   ========================================= */
+
+.service-changes-table {
+    min-width: 760px;
+}
+
+.service-changes-table thead th:first-child,
+.service-changes-table thead th:nth-child(4),
+.service-changes-table thead th:last-child,
+.service-changes-table tbody td:first-child,
+.service-changes-table tbody td:nth-child(4),
+.service-changes-table tbody td:last-child {
+    text-align: center;
+}
+
+.service-changes-name-cell strong,
+.service-changes-name-cell small {
+    display: block;
+}
+
+.service-changes-name-cell strong {
+    color: #27323d;
+    font-weight: 650;
+}
+
+.service-changes-name-cell small {
+    margin-top: 2px;
+    color: #8a929b;
+    font-size: 10px;
+}
+
+.service-changes-note-cell {
+    max-width: 280px;
+    min-width: 180px;
+    white-space: normal !important;
+    line-height: 1.45;
+}
+
+.service-changes-table .stride-badge {
+    font-size: 10px;
+    padding: 4px 9px;
+}
+
+
+/* =========================================
+   3. MODAL TAMBAH / SUNTING REKOD
+   ========================================= */
+
+.service-changes-modal .modal-content {
+    border: 2px solid var(--stride-primary);
+    border-radius: var(--stride-radius-md);
+    box-shadow: var(--stride-shadow);
+}
+
+.service-changes-modal .modal-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--stride-border);
+    background: var(--stride-primary-light);
+}
+
+.service-changes-modal .modal-title {
+    color: var(--stride-primary);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.service-changes-modal .modal-body {
+    padding: 16px;
+}
+
+.service-changes-modal .form-label {
+    margin-bottom: 4px;
+    color: var(--stride-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.service-changes-modal .stride-form-control {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.service-changes-staff-picker {
+    position: relative;
+}
+
+.service-changes-staff-options {
+    position: absolute;
+    z-index: 1056;
+    top: calc(100% + 2px);
+    right: 0;
+    left: 0;
+    max-height: 220px;
+    margin: 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    border: 1px solid var(--stride-border);
+    border-radius: var(--stride-radius-md);
+    background: var(--stride-surface);
+    box-shadow: var(--stride-shadow);
+    list-style: none;
+}
+
+.service-changes-staff-options[hidden] {
+    display: none;
+}
+
+.service-changes-staff-options li {
+    padding: 8px 10px;
+    color: var(--stride-text);
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.service-changes-staff-options li:hover,
+.service-changes-staff-options li[aria-selected="true"] {
+    background: var(--stride-primary-light);
+}
+
+.service-changes-modal .modal-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--stride-border);
+    gap: 8px;
+}
+
+.service-changes-modal .modal-footer .btn {
+    min-height: 35px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   4. RESPONSIF (MODUL PERUBAHAN PERKHIDMATAN)
+   ========================================= */
+
+@media (max-width: 991.98px) {
+    .service-changes-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .service-changes-add-button {
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .service-changes-toolbar {
+        padding: 12px;
+    }
+
+    .service-changes-search {
+        flex: 1 1 100%;
+    }
+
+    .service-changes-filters .service-changes-select {
+        flex: 1 1 180px;
+        max-width: none;
+    }
+}

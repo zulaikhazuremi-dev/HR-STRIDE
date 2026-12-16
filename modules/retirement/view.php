@@ -4,8 +4,7 @@
 // MODUL PEGAWAI BERSARA (BUTIRAN REKOD)
 // ========================================
 
-session_start();
-
+require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 
@@ -23,7 +22,8 @@ if ($recordId && $recordId > 0) {
         // manakala `latest_placement` utamakan penempatan yang masih aktif (end_date NULL atau >= hari ini).
         $statement = $pdo->prepare(
             'SELECT r.retirement_id, r.staff_id, r.jenis_rekod_id, r.umur_bersara,
-                    r.tarikh_bersara_kontrak, r.jenis_bersara, r.status_pemantauan,
+                    r.tarikh_bersara,
+                    r.tarikh_bersara_kontrak, r.status_pemantauan,
                     r.catatan, jrp.nama_jenis_rekod, s.full_name, s.jawatan,
                     s.gred_id, grade.gred_code, s.no_jabatan, s.tarikh_lahir,
                     service.tarikh_lantikan, service.tarikh_masuk_stride,
@@ -97,7 +97,9 @@ $contractDate = !empty($retirement['tarikh_bersara_kontrak'])
     : null;
 
 // Guna tarikh tamat kontrak dahulu; jika tiada, kira berdasarkan tarikh lahir + umur bersara
-$retirementDate = $contractDate;
+$retirementDate = !empty($retirement['tarikh_bersara'])
+    ? new DateTimeImmutable($retirement['tarikh_bersara'])
+    : $contractDate;
 if (!$retirementDate && $birthDate && !empty($retirement['umur_bersara'])) {
     $retirementDate = $birthDate->modify('+' . (int) $retirement['umur_bersara'] . ' years');
 }
@@ -187,7 +189,6 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                             <div><dt>Tarikh Lantikan</dt><dd><?= stride_escape($retirement['tarikh_lantikan'] ? stride_format_date($retirement['tarikh_lantikan']) : '—') ?></dd></div>
                             <div><dt>Tarikh Perkhidmatan</dt><dd><?= stride_escape($retirement['tarikh_masuk_stride'] ? stride_format_date($retirement['tarikh_masuk_stride']) : '—') ?></dd></div>
                             <div><dt>Jenis Rekod</dt><dd><?= stride_escape($retirement['nama_jenis_rekod'] ?: '—') ?></dd></div>
-                            <div><dt>Jenis Bersara</dt><dd><?= stride_escape($retirement['jenis_bersara'] ?: '—') ?></dd></div>
                             <div><dt>Status Pemantauan</dt><dd><span class="stride-badge stride-badge-<?= stride_escape($statusClass) ?>"><?= stride_escape($status ?: '—') ?></span></dd></div>
                             <div><dt>Catatan</dt><dd><?= nl2br(stride_escape($retirement['catatan'] ?: '—')) ?></dd></div>
                         </dl>

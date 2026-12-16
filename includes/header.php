@@ -5,26 +5,13 @@
 // HR STRIDE - HEADER CONFIGURATION
 // ========================================
 
+require_once __DIR__ . '/functions.php';
+
 // Default page title
 $pageTitle = $pageTitle ?? 'HR STRIDE';
 
 // Find the project's URL path relative to the web server document root.
-$projectPath = realpath(__DIR__ . '/..');
-$documentPath = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-$baseUrl = '';
-
-if (
-    $projectPath !== false &&
-    $documentPath !== false &&
-    strncasecmp($projectPath, $documentPath, strlen($documentPath)) === 0
-) {
-    $relativePath = substr($projectPath, strlen($documentPath));
-    $baseUrl = '/' . trim(str_replace(DIRECTORY_SEPARATOR, '/', $relativePath), '/');
-
-    if ($baseUrl === '/') {
-        $baseUrl = '';
-    }
-}
+$baseUrl = stride_base_url();
 
 // Default page-specific CSS
 $pageCSS = $pageCSS ?? [];
@@ -40,6 +27,10 @@ $pageCSS = $pageCSS ?? [];
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon"
+          type="image/png"
+          href="<?= $baseUrl ?>/assets/images/logo-stride.png">
 
     <title>
         <?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>

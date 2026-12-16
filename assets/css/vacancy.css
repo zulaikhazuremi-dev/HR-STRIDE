@@ -19,8 +19,21 @@
     height: 36px;
 }
 
+.vacancy-filters {
+    display: flex;
+    flex: 1;
+    gap: 10px;
+    min-width: 0;
+}
+
 .vacancy-search input {
     min-width: 0;
+}
+
+.vacancy-location-filter {
+    flex: 0 0 210px;
+    min-width: 150px;
+    height: 36px;
 }
 
 .vacancy-add-button {
@@ -30,7 +43,7 @@
 }
 
 .vacancy-table {
-    min-width: 650px;
+    min-width: 850px;
     width: 100%;
     table-layout: fixed;
 }
@@ -43,31 +56,37 @@
 
 .vacancy-table th:nth-child(2),
 .vacancy-table tbody td:nth-child(2) {
-    width: 26%;
+    width: 22%;
     text-align: left;
 }
 
 .vacancy-table th:nth-child(3),
 .vacancy-table tbody td:nth-child(3) {
-    width: 17%;
-    text-align: center;
+    width: 18%;
+    text-align: left;
 }
 
 .vacancy-table th:nth-child(4),
 .vacancy-table tbody td:nth-child(4) {
-    width: 15%;
+    width: 12%;
     text-align: center;
 }
 
 .vacancy-table th:nth-child(5),
 .vacancy-table tbody td:nth-child(5) {
-    width: 15%;
+    width: 12%;
     text-align: center;
 }
 
 .vacancy-table th:nth-child(6),
 .vacancy-table tbody td:nth-child(6) {
-    width: 20%;
+    width: 12%;
+    text-align: center;
+}
+
+.vacancy-table th:nth-child(7),
+.vacancy-table tbody td:nth-child(7) {
+    width: 18%;
     text-align: center;
 }
 
@@ -275,6 +294,15 @@
         flex-direction: column;
         margin-right: 12px;
         margin-left: 12px;
+    }
+
+    .vacancy-filters {
+        flex-direction: column;
+    }
+
+    .vacancy-location-filter {
+        flex: 0 0 36px;
+        width: 100%;
     }
 
     .vacancy-add-button {

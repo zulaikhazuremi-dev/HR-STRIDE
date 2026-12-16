@@ -7,12 +7,27 @@
    1. PENAPIS & JADUAL SENARAI
    ========================================= */
 
+.retirement-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px 12px;
+}
+
 .retirement-filters {
     display: grid;
+    flex: 1;
     grid-template-columns: minmax(170px, 1.7fr) repeat(4, minmax(104px, 0.8fr)) auto auto;
     align-items: center;
     gap: 9px;
-    padding: 14px 14px 12px;
+    min-width: 0;
+}
+
+.retirement-add-button {
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 12px;
+    white-space: nowrap;
 }
 
 .retirement-filters .retirement-filter-select {
@@ -124,7 +139,6 @@
 .retirement-edit-heading {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 18px;
     margin: 0 5px 14px;
 }
@@ -138,22 +152,6 @@
 
 .retirement-edit-heading .retirement-detail-breadcrumb {
     margin: 0;
-}
-
-.retirement-back-button {
-    min-width: 150px;
-    min-height: 43px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    font-size: 14px;
-    font-weight: 650;
-    text-decoration: none;
-}
-
-.retirement-back-button:hover {
-    text-decoration: none;
 }
 
 .retirement-employee-card {
@@ -447,6 +445,11 @@
    ========================================= */
 
 @media (max-width: 1100px) {
+    .retirement-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
     .retirement-filters {
         grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(120px, 0.7fr));
     }
@@ -454,12 +457,19 @@
     .retirement-filter-submit {
         width: max-content;
     }
+
+    .retirement-add-button {
+        align-self: flex-end;
+    }
 }
 
 @media (max-width: 767.98px) {
+    .retirement-toolbar {
+        padding: 12px;
+    }
+
     .retirement-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        padding: 12px;
     }
 
     .retirement-filters .stride-search-box {
@@ -525,10 +535,6 @@
 
     .retirement-edit-heading .retirement-detail-breadcrumb {
         flex-wrap: wrap;
-    }
-
-    .retirement-back-button {
-        min-height: 38px;
     }
 
     .retirement-edit-layout {
