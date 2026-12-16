@@ -1,3 +1,4 @@
+
 <?php
 
 // Laluan ringkas sandaran jika URL /vacancy atau /retirement dihantar ke index.php
@@ -13,6 +14,17 @@ if (is_string($requestPath) && preg_match('~(?:^|/)retirement/?$~', $requestPath
     exit;
 }
 
-require_once __DIR__ . '/config/database.php';
+// Mulakan session
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
-echo 'STRIDE Database Connected Successfully!';
+// Jika pengguna sudah login
+if (isset($_SESSION['user_id'])) {
+    header('Location: modules/dashboard/index.php');
+    exit;
+}
+
+// Jika belum login
+header('Location: login.php');
+exit;

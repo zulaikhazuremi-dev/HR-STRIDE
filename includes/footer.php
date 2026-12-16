@@ -6,27 +6,26 @@ $pageJS = $pageJS ?? [];
 
 ?>
 
-<!-- ==================================
-     BOOTSTRAP JAVASCRIPT
-================================== -->
-
+<!-- Bootstrap JavaScript -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<!-- ==================================
-     HR STRIDE LAYOUT JAVASCRIPT
-================================== -->
-
+<!-- HR STRIDE Layout JavaScript -->
 <script src="<?= $baseUrl ?>/assets/js/layout.js"></script>
 
 
-<!-- ==================================
-     PAGE SPECIFIC JAVASCRIPT
-================================== -->
-
+<!-- Page Specific JavaScript -->
 <?php foreach ($pageJS as $js): ?>
 
-    <script src="<?= $baseUrl ?>/assets/js/<?= htmlspecialchars(basename($js), ENT_QUOTES, 'UTF-8') ?>"></script>
+    <?php
+    $jsPath = strpos($js, '/') !== false
+        ? $js
+        : 'assets/js/' . $js;
+    ?>
+
+    <script src="<?= $baseUrl ?>/<?= htmlspecialchars($jsPath, ENT_QUOTES, 'UTF-8') ?>"></script>
 
 <?php endforeach; ?>
 
