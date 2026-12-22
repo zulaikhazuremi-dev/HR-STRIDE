@@ -6,7 +6,7 @@ $currentPage = $currentPage ?? 'dashboard';
 // Pages that should keep their submenu expanded
 $staffPages = ['staff', 'staff-profile', 'staff-create'];
 $promotionPages = ['promotion'];
-$retirementPages = ['retirement'];
+$retirementPages = ['retirement', 'retirement-calendar'];
 
 ?>
 
@@ -142,6 +142,12 @@ $retirementPages = ['retirement'];
                         Senarai Pegawai Bersara
                     </a>
                 </li>
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/retirement/calendar.php"
+                       class="<?= $currentPage === 'retirement-calendar' ? 'active' : '' ?>">
+                        Kalendar Persaraan
+                    </a>
+                </li>
             </ul>
         </li>
 
@@ -172,10 +178,11 @@ $retirementPages = ['retirement'];
         </li>
 
         <!-- Tetapan -->
+        <?php $settingsPages = ['settings', 'settings-users', 'settings-roles', 'audit']; ?>
         <li class="has-submenu">
             <div class="sidebar-menu-parent">
                 <a href="<?= $baseUrl ?>/modules/settings/index.php"
-                   class="<?= in_array($currentPage, ['settings', 'audit'], true) ? 'active' : '' ?>">
+                   class="<?= in_array($currentPage, $settingsPages, true) ? 'active' : '' ?>">
                     <i class="bi bi-gear"></i>
                     <span>Tetapan</span>
                 </a>
@@ -185,13 +192,13 @@ $retirementPages = ['retirement'];
                     type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#settingsSubmenu"
-                    aria-expanded="<?= in_array($currentPage, ['settings', 'audit'], true) ? 'true' : 'false' ?>"
+                    aria-expanded="<?= in_array($currentPage, $settingsPages, true) ? 'true' : 'false' ?>"
                     aria-controls="settingsSubmenu">
                     <i class="bi bi-chevron-down"></i>
                 </button>
             </div>
 
-            <ul class="sidebar-submenu collapse <?= in_array($currentPage, ['settings', 'audit'], true) ? 'show' : '' ?>"
+            <ul class="sidebar-submenu collapse <?= in_array($currentPage, $settingsPages, true) ? 'show' : '' ?>"
                 id="settingsSubmenu">
                 <li>
                     <a href="<?= $baseUrl ?>/modules/settings/index.php"
@@ -201,6 +208,18 @@ $retirementPages = ['retirement'];
                 </li>
 
                 <?php if ((int) ($_SESSION['role_id'] ?? 0) === 1): ?>
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/settings/users.php"
+                       class="<?= $currentPage === 'settings-users' ? 'active' : '' ?>">
+                        Pengurusan Pengguna
+                    </a>
+                </li>
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/settings/roles.php"
+                       class="<?= $currentPage === 'settings-roles' ? 'active' : '' ?>">
+                        Pengurusan Peranan
+                    </a>
+                </li>
                 <li>
                     <a href="<?= $baseUrl ?>/modules/audit/index.php"
                        class="<?= $currentPage === 'audit' ? 'active' : '' ?>">

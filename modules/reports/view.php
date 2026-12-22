@@ -17,7 +17,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 // MODUL LAPORAN (BUTIRAN REKOD)
 // ========================================
 
-session_start();
+require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 
 if (($_GET['export'] ?? '') === 'xlsx') {
     ob_start();
@@ -38,17 +38,19 @@ $from = (string) ($_GET['from'] ?? $today->format('Y-01-01'));
 $to = (string) ($_GET['to'] ?? $today->format('Y-12-31'));
 $positionFilter = trim((string) ($_GET['position'] ?? ''));
 
-$allowedTypes = ['staff', 'retirement', 'vacancy'];
+$allowedTypes = ['staff', 'retirement', 'vacancy', 'promotion'];
 $isValidType = in_array($type, $allowedTypes, true);
 $analysesByType = [
-    'staff' => ['staff_job', 'staff_department', 'staff_grade', 'staff_location'],
+    'staff' => ['staff_job', 'staff_department', 'staff_grade', 'staff_location', 'employment_category'],
     'retirement' => ['retirement_year'],
-    'vacancy' => ['vacancy_filling', 'vacancy_grade', 'vacancy_department']
+    'vacancy' => ['vacancy_filling', 'vacancy_grade', 'vacancy_department'],
+    'promotion' => ['promotion']
 ];
 $defaultAnalysis = [
     'staff' => 'staff_department',
     'retirement' => 'retirement_year',
-    'vacancy' => 'vacancy_filling'
+    'vacancy' => 'vacancy_filling',
+    'promotion' => 'promotion'
 ];
 if ($isValidType && $analysis === '') {
     $analysis = $defaultAnalysis[$type];
@@ -78,6 +80,7 @@ $parameters = [];
 $reportTitle = '';
 $queryError = false;
 $staffSummary = ['total' => 0, 'gender_recorded' => 0, 'gender_missing' => 0];
+$promotionSummary = ['total' => 0, 'approved' => 0, 'in_progress' => 0];
 $departmentCount = 0;
 $staffPopulationTotal = 0;
 
@@ -110,6 +113,12 @@ if (!$isValidType) {
                     'label' => 'Lokasi Penempatan',
                     'value' => "COALESCE(NULLIF(location.nama_lokasi, ''), 'Belum Ditempatkan')",
                     'id' => 'location.lokasi_penempatan_id'
+                ],
+                'employment_category' => [
+                    'title' => 'Kategori Perjawatan',
+                    'label' => 'Kategori Perjawatan',
+                    'value' => "COALESCE(NULLIF(emp_cat.nama_kategori, ''), 'Belum Ditetapkan')",
+                    'id' => 'emp_cat.kategori_perjawatan_id'
                 ]
             ];
             $dimension = $staffAnalysisOptions[$analysis];
@@ -131,6 +140,10 @@ if (!$isValidType) {
             $summaryStatement->execute($staffParameters);
             $staffSummary = $summaryStatement->fetch(PDO::FETCH_ASSOC) ?: $staffSummary;
 
+            $categoryJoinSql = $analysis === 'employment_category'
+                ? ' LEFT JOIN kategori_perjawatan AS emp_cat ON emp_cat.kategori_perjawatan_id = staff.kategori_perjawatan_id'
+                : '';
+
             $sql = 'SELECT ' . $dimension['id'] . ' AS dimension_id,
                            ' . $dimension['value'] . ' AS report_name,
                            COUNT(DISTINCT staff.staff_id) AS jumlah
@@ -149,7 +162,7 @@ if (!$isValidType) {
                     LEFT JOIN bahagian AS department
                         ON department.bahagian_id = placement.bahagian_id
                     LEFT JOIN lokasi_penempatan AS location
-                        ON location.lokasi_penempatan_id = placement.lokasi_penempatan_id' . $staffWhere . '
+                        ON location.lokasi_penempatan_id = placement.lokasi_penempatan_id' . $categoryJoinSql . $staffWhere . '
                     GROUP BY dimension_id, report_name
                     ORDER BY report_name';
             $parameters = [
@@ -214,6 +227,51 @@ if (!$isValidType) {
                     : 0;
             }
             unset($yearRow);
+        } elseif ($type === 'promotion') {
+            $reportTitle = 'Kenaikan Pangkat Mengikut Jenis';
+            $breakdownLabel = 'Jenis Kenaikan Pangkat';
+            $promotionDateSql = "COALESCE(
+                promotion.effective_date,
+                promotion.approval_date,
+                promotion.review_date,
+                DATE(promotion.created_at)
+            )";
+            $promotionWhere = " WHERE promotion.is_archived = 0 AND $promotionDateSql BETWEEN :date_from AND :date_to";
+            $parameters = [
+                'date_from' => $from,
+                'date_to' => $to
+            ];
+            if ($positionFilter !== '') {
+                $promotionWhere .= ' AND staff.jawatan = :position';
+                $parameters['position'] = $positionFilter;
+            }
+
+            $summaryStatement = $pdo->prepare(
+                "SELECT COUNT(*) AS total,
+                        SUM(CASE WHEN promotion.proses_status = 'Diluluskan' THEN 1 ELSE 0 END) AS approved,
+                        SUM(CASE WHEN promotion.proses_status IN ('Draf', 'Dalam Proses') THEN 1 ELSE 0 END) AS in_progress
+                 FROM staff_promotion_history AS promotion
+                 INNER JOIN staff ON staff.staff_id = promotion.staff_id" . $promotionWhere
+            );
+            $summaryStatement->execute($parameters);
+            $promotionSummary = $summaryStatement->fetch(PDO::FETCH_ASSOC) ?: $promotionSummary;
+            $promotionTotal = max(0, (int) ($promotionSummary['total'] ?? 0));
+
+            $sql = "SELECT COALESCE(NULLIF(promotion.promotion_type, ''), 'Tidak Dinyatakan') AS report_name,
+                           COUNT(*) AS jumlah
+                    FROM staff_promotion_history AS promotion
+                    INNER JOIN staff ON staff.staff_id = promotion.staff_id" . $promotionWhere . "
+                    GROUP BY report_name
+                    ORDER BY report_name";
+            $statement = $pdo->prepare($sql);
+            $statement->execute($parameters);
+            $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as &$promotionRow) {
+                $promotionRow['peratus'] = $promotionTotal > 0
+                    ? ((int) $promotionRow['jumlah'] / $promotionTotal) * 100
+                    : 0;
+            }
+            unset($promotionRow);
         } else {
             $vacancyDimensions = [
                 'vacancy_filling' => [
@@ -318,6 +376,8 @@ if ($isValidType && !$queryError && ($_GET['export'] ?? '') === 'xlsx') {
         $headers = ['Bil.', $breakdownLabel, 'Jumlah Pekerja', 'Peratus (%)'];
     } elseif ($type === 'retirement') {
         $headers = ['Bil.', 'Tahun Persaraan', 'Jumlah Persaraan', 'Peratus Pekerja (%)'];
+    } elseif ($type === 'promotion') {
+        $headers = ['Bil.', $breakdownLabel, 'Jumlah Kenaikan Pangkat', 'Peratus (%)'];
     } else {
         $headers = ['Bil.', $breakdownLabel, 'Perjawatan', 'Isi', 'Kosong', $analysis === 'vacancy_filling' ? 'Kadar Pengisian (%)' : 'Kadar Kekosongan (%)'];
     }
@@ -446,6 +506,8 @@ if ($isValidType && !$queryError && ($_GET['export'] ?? '') === 'csv') {
         fputcsv($output, ['Bil.', $breakdownLabel, 'Jumlah Pekerja', 'Peratus (%)']);
     } elseif ($type === 'retirement') {
         fputcsv($output, ['Bil.', 'Tahun Persaraan', 'Jumlah Persaraan', 'Peratus Pekerja (%)']);
+    } elseif ($type === 'promotion') {
+        fputcsv($output, ['Bil.', $breakdownLabel, 'Jumlah Kenaikan Pangkat', 'Peratus (%)']);
     } else {
         fputcsv($output, ['Bil.', $breakdownLabel, 'Perjawatan', 'Isi', 'Kosong', $analysis === 'vacancy_filling' ? 'Kadar Pengisian (%)' : 'Kadar Kekosongan (%)']);
     }
@@ -547,6 +609,23 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                         <span class="stride-stat-icon stride-stat-icon-yellow"><i class="bi bi-calendar3"></i></span>
                         <div class="stride-stat-copy"><span>Tempoh Laporan</span><strong><?= stride_escape(stride_format_date($from)) ?> hingga <?= stride_escape(stride_format_date($to)) ?></strong></div>
                     </article>
+                    <?php elseif ($type === 'promotion'): ?>
+                        <article class="stride-stat-card">
+                            <span class="stride-stat-icon stride-stat-icon-blue"><i class="bi bi-graph-up-arrow"></i></span>
+                            <div class="stride-stat-copy"><span>Jumlah Kenaikan Pangkat</span><strong><?= number_format((int) $promotionSummary['total']) ?></strong></div>
+                        </article>
+                        <article class="stride-stat-card">
+                            <span class="stride-stat-icon stride-stat-icon-green"><i class="bi bi-check2-circle"></i></span>
+                            <div class="stride-stat-copy"><span>Diluluskan</span><strong><?= number_format((int) $promotionSummary['approved']) ?></strong></div>
+                        </article>
+                        <article class="stride-stat-card">
+                            <span class="stride-stat-icon stride-stat-icon-pink"><i class="bi bi-hourglass-split"></i></span>
+                            <div class="stride-stat-copy"><span>Dalam Proses / Draf</span><strong><?= number_format((int) $promotionSummary['in_progress']) ?></strong></div>
+                        </article>
+                        <article class="stride-stat-card reports-detail-period">
+                            <span class="stride-stat-icon stride-stat-icon-yellow"><i class="bi bi-calendar3"></i></span>
+                            <div class="stride-stat-copy"><span>Tempoh Laporan</span><strong><?= stride_escape(stride_format_date($from)) ?> – <?= stride_escape(stride_format_date($to)) ?></strong></div>
+                        </article>
                     <?php else: ?>
                         <article class="stride-stat-card">
                             <span class="stride-stat-icon stride-stat-icon-blue"><i class="bi bi-file-earmark-text"></i></span>
@@ -630,6 +709,8 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                 <thead><tr><th>Bil.</th><th><?= stride_escape($breakdownLabel) ?></th><th>Jumlah Pekerja</th><th>Peratus (%)</th></tr></thead>
                             <?php elseif ($type === 'retirement'): ?>
                                 <thead><tr><th>Bil.</th><th>Tahun Persaraan</th><th>Jumlah Persaraan</th><th>Peratus Pekerja (%)</th></tr></thead>
+                            <?php elseif ($type === 'promotion'): ?>
+                                <thead><tr><th>Bil.</th><th><?= stride_escape($breakdownLabel) ?></th><th>Jumlah Kenaikan Pangkat</th><th>Peratus (%)</th></tr></thead>
                             <?php else: ?>
                                 <thead><tr><th>Bil.</th><th><?= stride_escape($breakdownLabel) ?></th><th>Perjawatan</th><th>Isi</th><th>Kosong</th><th><?= $analysis === 'vacancy_filling' ? 'Kadar Pengisian (%)' : 'Kadar Kekosongan (%)' ?></th></tr></thead>
                             <?php endif; ?>
@@ -667,6 +748,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                 <footer class="reports-detail-actions">
                     <a class="btn btn-stride-outline" href="<?= stride_escape($backUrl) ?>"><i class="bi bi-arrow-left"></i> Kembali</a>
                     <button class="btn btn-stride-outline" type="button" onclick="window.print()"><i class="bi bi-file-earmark-pdf"></i> Cetak / Simpan PDF</button>
+                    <a class="btn btn-stride-outline" href="<?= stride_escape('view.php?' . http_build_query(['type' => $type, 'analysis' => $analysis, 'group' => $group, 'from' => $from, 'to' => $to, 'position' => $positionFilter, 'export' => 'csv'])) ?>"><i class="bi bi-download"></i> Muat Turun CSV</a>
                     <a class="btn btn-stride" href="<?= stride_escape('view.php?' . http_build_query(['type' => $type, 'analysis' => $analysis, 'group' => $group, 'from' => $from, 'to' => $to, 'position' => $positionFilter, 'export' => 'xlsx'])) ?>"><i class="bi bi-file-earmark-spreadsheet"></i> Eksport Excel (.xlsx)</a>
                 </footer>
             <?php endif; ?>

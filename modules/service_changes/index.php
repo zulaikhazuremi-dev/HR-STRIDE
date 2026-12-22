@@ -310,13 +310,12 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                 <i class="bi bi-search" aria-hidden="true"></i>
                                 <input type="search" id="serviceChangeRecordSearch" name="search" value="<?= stride_escape($search) ?>" placeholder="Cari nama, destinasi atau catatan...">
                             </label>
-                            <select class="form-select stride-form-control service-changes-select" name="jenis" aria-label="Tapis jenis perubahan">
+                            <select class="form-select stride-form-control service-changes-select" id="serviceChangeTypeFilter" name="jenis" aria-label="Tapis jenis perubahan">
                                 <option value="">Semua Jenis Perubahan</option>
                                 <?php foreach ($changeTypes as $typeOption): ?>
                                     <option value="<?= (int) $typeOption['change_type_id'] ?>" <?= $selectedType === (string) $typeOption['change_type_id'] ? 'selected' : '' ?>><?= stride_escape($typeOption['change_type_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <button class="btn btn-stride service-changes-filter-submit" type="submit">Tapis</button>
                             <?php if ($search !== '' || $selectedType !== ''): ?>
                                 <a class="service-changes-reset" href="index.php">Set semula</a>
                             <?php endif; ?>

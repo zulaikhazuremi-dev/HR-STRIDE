@@ -1,0 +1,265 @@
+/* =========================================
+   HR STRIDE - MODUL TETAPAN (PENGGUNA & PERANAN)
+   ========================================= */
+
+
+/* =========================================
+   1. BAR CARIAN, PENAPIS & BUTANG TINDAKAN
+   ========================================= */
+
+.settings-page-actions {
+    margin-top: 16px;
+}
+
+.settings-page-actions .btn {
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 12px;
+}
+
+.settings-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px 12px;
+}
+
+.settings-filters {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.settings-search {
+    flex: 1 1 220px;
+}
+
+.settings-filters .settings-select {
+    flex: 0 1 200px;
+    width: auto;
+    min-width: 150px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 28px 0 10px;
+    font-size: 11px;
+}
+
+.settings-reset {
+    color: #607083;
+    font-size: 11px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.settings-reset:hover {
+    text-decoration: underline;
+}
+
+.settings-add-button {
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.settings-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.settings-heading-actions .btn {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   2. JADUAL PENGGUNA & PERANAN
+   ========================================= */
+
+.settings-users-table {
+    min-width: 720px;
+}
+
+.settings-roles-table {
+    min-width: 680px;
+}
+
+.settings-users-table thead th:first-child,
+.settings-users-table thead th:last-child,
+.settings-users-table tbody td:first-child,
+.settings-users-table tbody td:last-child,
+.settings-roles-table thead th:first-child,
+.settings-roles-table thead th:nth-child(3),
+.settings-roles-table thead th:nth-child(4),
+.settings-roles-table thead th:last-child,
+.settings-roles-table tbody td:first-child,
+.settings-roles-table tbody td:nth-child(3),
+.settings-roles-table tbody td:nth-child(4),
+.settings-roles-table tbody td:last-child {
+    text-align: center;
+}
+
+.settings-name-cell strong,
+.settings-name-cell small {
+    display: block;
+}
+
+.settings-name-cell strong {
+    color: #27323d;
+    font-weight: 650;
+}
+
+.settings-name-cell small {
+    margin-top: 2px;
+    color: #8a929b;
+    font-size: 10px;
+}
+
+.settings-desc-cell {
+    max-width: 300px;
+    white-space: normal !important;
+    line-height: 1.45;
+}
+
+
+/* =========================================
+   3. MODAL BORANG PENGGUNA & PERANAN
+   ========================================= */
+
+.settings-modal .modal-content {
+    border: 2px solid var(--stride-primary);
+    border-radius: var(--stride-radius-md);
+    box-shadow: var(--stride-shadow);
+}
+
+.settings-modal .modal-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--stride-border);
+    background: var(--stride-primary-light);
+}
+
+.settings-modal .modal-title {
+    color: var(--stride-primary);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.settings-modal .modal-body {
+    padding: 16px;
+}
+
+.settings-modal .form-label {
+    margin-bottom: 4px;
+    color: var(--stride-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.settings-modal .stride-form-control {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.settings-modal .modal-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--stride-border);
+    gap: 8px;
+}
+
+.settings-modal .modal-footer .btn {
+    min-height: 35px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.settings-help-text {
+    margin-top: 4px;
+    color: var(--stride-text-muted);
+    font-size: 11px;
+}
+
+.settings-permission-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid var(--stride-border);
+    border-radius: var(--stride-radius-md);
+    background: #f8fbff;
+}
+
+.settings-permission-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid #e3ebf3;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    margin: 0;
+}
+
+.settings-permission-item input {
+    margin-top: 2px;
+}
+
+.settings-permission-item strong {
+    display: block;
+    color: var(--stride-text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.settings-permission-item small {
+    display: block;
+    color: var(--stride-text-muted);
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+
+/* =========================================
+   4. RESPONSIF (MODUL TETAPAN)
+   ========================================= */
+
+@media (max-width: 991.98px) {
+    .settings-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .settings-add-button {
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .settings-toolbar {
+        padding: 12px;
+    }
+
+    .settings-search {
+        flex: 1 1 100%;
+    }
+
+    .settings-filters .settings-select {
+        flex: 1 1 140px;
+        max-width: none;
+    }
+
+    .settings-permission-grid {
+        grid-template-columns: 1fr;
+    }
+}

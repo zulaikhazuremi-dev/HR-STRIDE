@@ -7,7 +7,7 @@ require_once dirname(__DIR__, 2) . '/config/database.php';
 $pageTitle = 'Tetapan';
 $currentPage = 'settings';
 $breadcrumbs = [['label' => 'Tetapan']];
-$pageCSS = [];
+$pageCSS = ['settings.css'];
 $pageJS = [];
 $schemaReady = true;
 $accountCount = 0;
@@ -94,6 +94,11 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                         <h2><i class="bi bi-person-lock"></i> Akaun Pengguna Sistem</h2>
                         <p>Maklumat akaun dan peranan yang disimpan dalam pangkalan data.</p>
                     </div>
+                    <?php if ((int) ($_SESSION['role_id'] ?? 0) === 1): ?>
+                        <div class="settings-heading-actions">
+                            <a class="btn btn-stride" href="users.php"><i class="bi bi-people"></i> Urus Pengguna</a>
+                        </div>
+                    <?php endif; ?>
                 </header>
                 <div class="stride-table-container">
                     <table class="stride-table stride-table-compact">
@@ -125,6 +130,11 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                         <h2><i class="bi bi-shield-check"></i> Peranan dan Kebenaran</h2>
                         <p>Ringkasan bilangan akaun dan kebenaran bagi setiap peranan.</p>
                     </div>
+                    <?php if ((int) ($_SESSION['role_id'] ?? 0) === 1): ?>
+                        <div class="settings-heading-actions">
+                            <a class="btn btn-stride" href="roles.php"><i class="bi bi-shield-lock"></i> Urus Peranan</a>
+                        </div>
+                    <?php endif; ?>
                 </header>
                 <div class="stride-table-container">
                     <table class="stride-table stride-table-compact">

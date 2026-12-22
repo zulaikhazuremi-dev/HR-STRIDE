@@ -3,7 +3,20 @@
 // ========================================
 document.addEventListener("DOMContentLoaded", function () {
     const recordSearch = document.getElementById("serviceChangeRecordSearch");
-    const recordFilterForm = recordSearch ? recordSearch.closest(".service-changes-filters") : null;
+    const typeFilter = document.getElementById("serviceChangeTypeFilter");
+    const recordFilterForm = (recordSearch || typeFilter)
+        ? (recordSearch || typeFilter).closest(".service-changes-filters")
+        : null;
+
+    if (typeFilter && recordFilterForm) {
+        typeFilter.addEventListener("change", function () {
+            if (typeof recordFilterForm.requestSubmit === "function") {
+                recordFilterForm.requestSubmit();
+            } else {
+                recordFilterForm.submit();
+            }
+        });
+    }
 
     if (recordSearch && recordFilterForm) {
         const searchFocusKey = "serviceChangesSearchFocus";

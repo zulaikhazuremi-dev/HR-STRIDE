@@ -231,11 +231,14 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
         <main class="page-content stride-module-content">
             <?php require dirname(__DIR__, 2) . '/includes/breadcrumbs.php'; ?>
 
-            <header class="page-header stride-module-heading">
+            <header class="page-header stride-module-heading retirement-calendar-page-header">
                 <div>
                     <h1>PEGAWAI BERSARA</h1>
                     <p>Pemantauan Persaraan Pegawai</p>
                 </div>
+                <a class="btn btn-stride-outline" href="<?= $baseUrl ?>/modules/retirement/calendar.php">
+                    <i class="bi bi-calendar3"></i> Kalendar Persaraan
+                </a>
             </header>
 
             <?php if ($flashMessage !== ''): ?>
@@ -303,7 +306,6 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                             <?php endforeach; ?>
                         </select>
 
-                        <button class="btn btn-stride retirement-filter-submit" type="submit">Tapis</button>
                         <?php if ($hasActiveFilters): ?>
                             <a class="retirement-reset" href="<?= stride_escape(strtok($_SERVER['REQUEST_URI'], '?')) ?>">Set semula</a>
                         <?php endif; ?>

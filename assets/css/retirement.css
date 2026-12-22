@@ -17,7 +17,7 @@
 .retirement-filters {
     display: grid;
     flex: 1;
-    grid-template-columns: minmax(170px, 1.7fr) repeat(4, minmax(104px, 0.8fr)) auto auto;
+    grid-template-columns: minmax(170px, 1.7fr) repeat(4, minmax(104px, 0.8fr)) auto;
     align-items: center;
     gap: 9px;
     min-width: 0;
@@ -35,13 +35,6 @@
     min-height: 36px;
     height: 36px;
     padding: 0 9px;
-    font-size: 11px;
-}
-
-.retirement-filter-submit {
-    height: 36px;
-    min-height: 36px;
-    padding: 0 12px;
     font-size: 11px;
 }
 
@@ -454,10 +447,6 @@
         grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(120px, 0.7fr));
     }
 
-    .retirement-filter-submit {
-        width: max-content;
-    }
-
     .retirement-add-button {
         align-self: flex-end;
     }
@@ -474,10 +463,6 @@
 
     .retirement-filters .stride-search-box {
         grid-column: 1 / -1;
-    }
-
-    .retirement-filter-submit {
-        width: 100%;
     }
 
     .retirement-reset {
@@ -548,5 +533,238 @@
 
     .retirement-edit-actions {
         flex-wrap: wrap;
+    }
+}
+
+
+/* =========================================
+   4. KALENDAR PERSARAAN
+   ========================================= */
+
+.retirement-calendar-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.retirement-calendar-page-header .btn {
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.retirement-calendar-panel {
+    margin-bottom: 16px;
+}
+
+.retirement-calendar-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--stride-border);
+}
+
+.retirement-calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.retirement-calendar-nav h2 {
+    min-width: 155px;
+    margin: 0 4px;
+    color: var(--stride-text);
+    font-size: 16px;
+    font-weight: 750;
+    text-align: center;
+}
+
+.retirement-calendar-nav .btn {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.retirement-calendar-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.retirement-calendar-filters .retirement-filter-select {
+    width: auto;
+    min-width: 120px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0 28px 0 10px;
+    font-size: 11px;
+}
+
+.retirement-calendar-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 10px 16px;
+    background: #f8fbff;
+    border-bottom: 1px solid var(--stride-border);
+    color: var(--stride-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.retirement-calendar-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.retirement-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.retirement-legend-dot.is-warning { background: #f59e0b; }
+.retirement-legend-dot.is-info { background: #0ea5e9; }
+.retirement-legend-dot.is-secondary { background: #64748b; }
+
+.retirement-calendar-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.retirement-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(110px, 1fr));
+    min-width: 770px;
+}
+
+.retirement-calendar-weekday {
+    padding: 10px 8px;
+    background: var(--stride-primary-light);
+    color: var(--stride-primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    border-right: 1px solid var(--stride-border);
+    border-bottom: 1px solid var(--stride-border);
+}
+
+.retirement-calendar-weekday:last-child {
+    border-right: 0;
+}
+
+.retirement-calendar-day {
+    min-height: 98px;
+    padding: 7px 8px;
+    border-right: 1px solid var(--stride-border);
+    border-bottom: 1px solid var(--stride-border);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.retirement-calendar-day:nth-child(7n) {
+    border-right: 0;
+}
+
+.retirement-calendar-day.is-empty {
+    background: #f8fafc;
+}
+
+.retirement-calendar-day.is-today {
+    background: #f0f7ff;
+}
+
+.retirement-calendar-day-num {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.retirement-calendar-day.is-today .retirement-calendar-day-num {
+    background: var(--stride-primary);
+    color: #fff;
+}
+
+.retirement-calendar-events {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.retirement-calendar-event {
+    display: block;
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.retirement-calendar-event.is-warning {
+    background: #fff3cd;
+    color: #664d03;
+    border-left: 3px solid #f59e0b;
+}
+
+.retirement-calendar-event.is-info {
+    background: #cff4fc;
+    color: #055160;
+    border-left: 3px solid #0ea5e9;
+}
+
+.retirement-calendar-event.is-secondary {
+    background: #e2e3e5;
+    color: #41464b;
+    border-left: 3px solid #64748b;
+}
+
+.retirement-calendar-event:hover {
+    filter: brightness(0.95);
+}
+
+.retirement-calendar-list-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--stride-border);
+}
+
+.retirement-calendar-list-header h2 {
+    margin: 0;
+    color: var(--stride-text);
+    font-size: 14px;
+    font-weight: 750;
+}
+
+@media (max-width: 767.98px) {
+    .retirement-calendar-bar {
+        padding: 12px;
+    }
+
+    .retirement-calendar-filters {
+        width: 100%;
+    }
+
+    .retirement-calendar-filters .retirement-filter-select {
+        flex: 1 1 130px;
     }
 }

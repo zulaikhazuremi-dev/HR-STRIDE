@@ -30,17 +30,18 @@ $errors = [];
 $loadError = false;
 
 try {
+    // Ambil semua pegawai aktif dan tandakan yang sudah mempunyai rekod persaraan
     $staffOptions = $pdo->query(
         "SELECT staff.staff_id, staff.full_name, staff.jawatan, staff.no_jabatan,
-                COALESCE(NULLIF(grade.gred_code, ''), CAST(staff.gred_id AS CHAR)) AS gred
+                COALESCE(NULLIF(grade.gred_code, ''), CAST(staff.gred_id AS CHAR)) AS gred,
+                EXISTS (
+                    SELECT 1
+                    FROM staff_retirement AS retirement
+                    WHERE retirement.staff_id = staff.staff_id
+                ) AS has_retirement_record
          FROM staff
          LEFT JOIN gred AS grade ON grade.gred_id = staff.gred_id
          WHERE staff.is_active = 1
-           AND NOT EXISTS (
-               SELECT 1
-               FROM staff_retirement AS retirement
-               WHERE retirement.staff_id = staff.staff_id
-           )
          ORDER BY staff.full_name"
     )->fetchAll(PDO::FETCH_ASSOC);
     $recordTypes = $pdo->query(
@@ -218,15 +219,31 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                     </div>
                 <?php endif; ?>
 
+                <?php
+                $hasAvailableStaff = false;
+                foreach ($staffOptions as $staffOption) {
+                    if (empty($staffOption['has_retirement_record'])) {
+                        $hasAvailableStaff = true;
+                        break;
+                    }
+                }
+                ?>
+
                 <?php if (!$staffOptions): ?>
                     <div class="stride-alert stride-alert-info" role="status">
-                        Tiada pegawai aktif yang belum mempunyai rekod persaraan.
+                        Tiada pegawai aktif ditemui dalam sistem.
                     </div>
                 <?php elseif (!$recordTypes): ?>
                     <div class="stride-alert stride-alert-info" role="status">
                         Jenis rekod persaraan belum disediakan. Sediakan pilihan jenis rekod sebelum menambah rekod.
                     </div>
                 <?php else: ?>
+                    <?php if (!$hasAvailableStaff): ?>
+                        <div class="stride-alert stride-alert-info" role="status">
+                            Semua pegawai aktif sudah mempunyai rekod persaraan.
+                        </div>
+                    <?php endif; ?>
+
                     <form class="retirement-edit-form" method="post" action="">
                         <input type="hidden" name="csrf_token" value="<?= stride_escape(stride_csrf_token()) ?>">
 
@@ -240,6 +257,7 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                             <option value="">Pilih nama staf</option>
                                             <?php foreach ($staffOptions as $staff): ?>
                                                 <?php
+                                                $alreadyRecorded = !empty($staff['has_retirement_record']);
                                                 $staffLabel = $staff['full_name'];
                                                 if (!empty($staff['no_jabatan'])) {
                                                     $staffLabel .= ' (' . $staff['no_jabatan'] . ')';
@@ -250,8 +268,15 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                                                 if (!empty($staff['gred'])) {
                                                     $staffLabel .= ' - ' . $staff['gred'];
                                                 }
+                                                if ($alreadyRecorded) {
+                                                    $staffLabel .= ' (Sudah direkodkan)';
+                                                }
                                                 ?>
-                                                <option value="<?= (int) $staff['staff_id'] ?>" <?= $values['staff_id'] === (string) $staff['staff_id'] ? 'selected' : '' ?>><?= stride_escape($staffLabel) ?></option>
+                                                <option
+                                                    value="<?= (int) $staff['staff_id'] ?>"
+                                                    <?= (!$alreadyRecorded && $values['staff_id'] === (string) $staff['staff_id']) ? 'selected' : '' ?>
+                                                    <?= $alreadyRecorded ? 'disabled' : '' ?>
+                                                ><?= stride_escape($staffLabel) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>

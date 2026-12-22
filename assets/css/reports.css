@@ -25,7 +25,70 @@
     text-transform: uppercase;
 }
 
-.reports-filter-card,
+.reports-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px 12px;
+}
+
+.reports-filters {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.reports-search {
+    flex: 1 1 200px;
+}
+
+.reports-filters .reports-filter-select {
+    flex: 0 1 210px;
+    width: auto;
+    min-width: 155px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 28px 0 10px;
+    font-size: 11px;
+}
+
+.reports-date-range {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.reports-date-range input {
+    width: 132px;
+    min-width: 0;
+    min-height: 36px;
+    height: 36px;
+    font-size: 11px;
+}
+
+.reports-date-range span {
+    color: var(--stride-text-muted);
+}
+
+.reports-reset {
+    color: #607083;
+    font-size: 11px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.reports-reset:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   2. JADUAL & BUTIRAN LAPORAN
+   ========================================= */
+
 .reports-table-card {
     padding: 13px;
     border-radius: 10px;
@@ -44,68 +107,6 @@
 .reports-section-title i {
     color: var(--stride-primary);
 }
-
-.reports-filter-card > .reports-section-title {
-    margin: 0 0 12px;
-}
-
-.reports-filters {
-    display: grid;
-    grid-template-columns: minmax(120px, 0.9fr) minmax(250px, 1.3fr) minmax(140px, 1fr) auto;
-    align-items: end;
-    gap: 12px;
-}
-
-.reports-filter-field {
-    min-width: 0;
-}
-
-.reports-filter-field > label {
-    display: block;
-    margin: 0 0 4px;
-    color: #405064;
-    font-size: 10px;
-    font-weight: 650;
-}
-
-.reports-filter-field .form-control,
-.reports-filter-field .form-select {
-    min-height: 34px;
-    font-size: 11px;
-}
-
-.reports-date-range > div {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.reports-date-range input {
-    min-width: 0;
-}
-
-.reports-date-range span {
-    color: var(--stride-text-muted);
-}
-
-.reports-filter-actions {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.reports-filter-actions .btn,
-.reports-export {
-    min-height: 34px;
-    padding: 7px 11px;
-    font-size: 11px;
-    white-space: nowrap;
-}
-
-
-/* =========================================
-   2. JADUAL & BUTIRAN LAPORAN
-   ========================================= */
 
 .reports-table-card {
     margin-top: 12px;
@@ -166,6 +167,10 @@
     padding: 9px 2px 0;
     color: var(--stride-text-muted);
     font-size: 11px;
+}
+
+.reports-panel .reports-table-footer {
+    padding: 10px 14px 12px;
 }
 
 .reports-detail-heading {
@@ -399,27 +404,23 @@
    3. RESPONSIF (MODUL LAPORAN)
    ========================================= */
 
-@media (max-width: 1100px) {
-    .reports-filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .reports-filter-actions {
-        justify-content: flex-end;
-    }
-}
-
 @media (max-width: 767.98px) {
+    .reports-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
     .reports-filters {
-        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    .reports-filter-actions {
-        justify-content: stretch;
-    }
-
-    .reports-filter-actions .btn {
-        flex: 1;
+    .reports-search,
+    .reports-filters .reports-filter-select,
+    .reports-date-range,
+    .reports-date-range input {
+        width: 100%;
+        flex: none;
     }
 
     .reports-table-heading {
