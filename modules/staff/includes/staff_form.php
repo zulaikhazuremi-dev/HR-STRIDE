@@ -8,6 +8,16 @@
     <input type="hidden" name="csrf_token"
            value="<?= stride_escape($csrfToken) ?>">
 
+    <input type="hidden" name="staff_id" id="staff_id"
+       value="<?= (int) ($staff['staff_id'] ?? 0) ?>">
+
+    <input type="hidden"
+       name="form_mode"
+       id="form_mode"
+       value="<?= $isEditMode ? 'edit' : ($staffId > 0 ? 'draft' : 'create') ?>"> 
+
+    <input type="hidden" name="current_step" id="current_step" value="1">
+
     <div class="card shadow-sm">
         <div class="card-body">
 
@@ -26,14 +36,18 @@
                 </div>
 
                 <div class="staff-step-content d-none" data-step="4">
-                    <?php require __DIR__ . '/staff_steps/personal.php'; ?>
+                    <?php require __DIR__ . '/staff_steps/health.php'; ?>
                 </div>
 
                 <div class="staff-step-content d-none" data-step="5">
-                    <?php require __DIR__ . '/staff_steps/others.php'; ?>
+                    <?php require __DIR__ . '/staff_steps/retirement.php'; ?>
                 </div>
 
                 <div class="staff-step-content d-none" data-step="6">
+                    <?php require __DIR__ . '/staff_steps/others.php'; ?>
+                </div>
+
+                <div class="staff-step-content d-none" data-step="7">
                     <?php require __DIR__ . '/staff_steps/review.php'; ?>
                 </div>
 
