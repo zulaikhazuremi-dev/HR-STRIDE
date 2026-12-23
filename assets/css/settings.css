@@ -7,6 +7,215 @@
    1. BAR CARIAN, PENAPIS & BUTANG TINDAKAN
    ========================================= */
 
+.settings-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 6px;
+    background: var(--stride-surface);
+    border: 1px solid var(--stride-border);
+    border-radius: 10px;
+}
+
+.settings-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    color: #516173;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.settings-tab:hover {
+    background: #eef4fb;
+    color: var(--stride-primary);
+}
+
+.settings-tab.is-active {
+    background: var(--stride-primary);
+    color: #ffffff;
+}
+
+.settings-quick-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.settings-quick-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 15px;
+    background: var(--stride-surface);
+    border: 1px solid var(--stride-border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.settings-quick-card:hover {
+    border-color: var(--stride-primary);
+    box-shadow: var(--stride-shadow);
+    transform: translateY(-1px);
+}
+
+.settings-quick-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-quick-card strong {
+    display: block;
+    color: var(--stride-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.settings-quick-card small {
+    display: block;
+    margin-top: 2px;
+    color: var(--stride-text-muted);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.settings-quick-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    color: var(--stride-primary);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.settings-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.settings-summary-list {
+    margin: 0;
+    padding: 12px 16px;
+    display: grid;
+    gap: 10px;
+}
+
+.settings-summary-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.settings-summary-list > div:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.settings-summary-list dt {
+    color: var(--stride-text-muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.settings-summary-list dd {
+    margin: 0;
+    color: var(--stride-text);
+    font-size: 12px;
+    font-weight: 650;
+    text-align: right;
+}
+
+.settings-master-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 14px 0;
+}
+
+.settings-master-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1px solid var(--stride-border);
+    border-radius: 999px;
+    background: #f8fbff;
+    color: #46586d;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.settings-master-pill:hover {
+    border-color: var(--stride-primary);
+    color: var(--stride-primary);
+}
+
+.settings-master-pill.is-active {
+    background: var(--stride-primary);
+    border-color: var(--stride-primary);
+    color: #ffffff;
+}
+
+.settings-date-range {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.settings-date-range .settings-date-input {
+    width: 135px;
+    min-width: 130px;
+    flex: 0 0 auto;
+    padding: 0 10px;
+}
+
+.settings-detail-label {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--stride-text-muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.settings-detail-value {
+    display: block;
+    color: var(--stride-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.audit-diff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-access-badges {
+    padding: 0 16px 14px;
+}
+
+.settings-badge-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
 .settings-page-actions {
     margin-top: 16px;
 }
@@ -103,8 +312,52 @@
 .settings-roles-table tbody td:first-child,
 .settings-roles-table tbody td:nth-child(3),
 .settings-roles-table tbody td:nth-child(4),
-.settings-roles-table tbody td:last-child {
+.settings-roles-table tbody td:last-child,
+.settings-master-table thead th:first-child,
+.settings-master-table thead th:last-child,
+.settings-master-table tbody td:first-child,
+.settings-master-table tbody td:last-child,
+.settings-audit-table thead th:first-child,
+.settings-audit-table thead th:nth-child(4),
+.settings-audit-table thead th:nth-child(6),
+.settings-audit-table thead th:last-child,
+.settings-audit-table tbody td:first-child,
+.settings-audit-table tbody td:nth-child(4),
+.settings-audit-table tbody td:nth-child(6),
+.settings-audit-table tbody td:last-child {
     text-align: center;
+}
+
+.settings-audit-table {
+    min-width: 800px;
+}
+
+.settings-master-table {
+    min-width: 620px;
+}
+
+.settings-form-body {
+    padding: 16px;
+}
+
+.settings-form-body .form-label {
+    margin-bottom: 5px;
+    color: var(--stride-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.settings-form-body .stride-form-control {
+    min-height: 36px;
+    font-size: 12px;
+}
+
+.settings-system-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .settings-name-cell strong,
@@ -235,6 +488,15 @@
    ========================================= */
 
 @media (max-width: 991.98px) {
+    .settings-quick-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .settings-overview-grid,
+    .audit-diff-grid {
+        grid-template-columns: 1fr;
+    }
+
     .settings-toolbar {
         align-items: stretch;
         flex-direction: column;
@@ -246,6 +508,10 @@
 }
 
 @media (max-width: 767.98px) {
+    .settings-quick-links {
+        grid-template-columns: 1fr;
+    }
+
     .settings-toolbar {
         padding: 12px;
     }
@@ -257,6 +523,16 @@
     .settings-filters .settings-select {
         flex: 1 1 140px;
         max-width: none;
+    }
+
+    .settings-date-range {
+        width: 100%;
+    }
+
+    .settings-date-range .settings-date-input {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
     }
 
     .settings-permission-grid {

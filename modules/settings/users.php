@@ -7,6 +7,7 @@
 require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/includes/audit.php';
 
 // Hanya Admin dibenarkan mengurus akaun pengguna
 if ((int) ($_SESSION['role_id'] ?? 0) !== 1) {
@@ -90,13 +91,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Akaun pentadbir utama tidak boleh dipadam.');
             }
 
+            $oldStmt = $pdo->prepare('SELECT user_id, staff_id, username, role_id, account_status FROM users WHERE user_id = :user_id LIMIT 1');
+            $oldStmt->execute(['user_id' => $userId]);
+            $oldUser = $oldStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
             $delete = $pdo->prepare('DELETE FROM users WHERE user_id = :user_id');
             $delete->execute(['user_id' => $userId]);
+            $wasDeleted = $delete->rowCount() > 0;
 
-            $_SESSION['settings_users_flash'] = $delete->rowCount() > 0
+            if ($wasDeleted && $oldUser) {
+                stride_try_audit_log(
+                    $pdo,
+                    'DELETE',
+                    'users',
+                    $userId,
+                    $oldUser,
+                    null,
+                    !empty($oldUser['staff_id']) ? (int) $oldUser['staff_id'] : null
+                );
+            }
+
+            $_SESSION['settings_users_flash'] = $wasDeleted
                 ? 'Akaun pengguna berjaya dipadam.'
                 : 'Akaun pengguna tidak ditemui.';
-            $_SESSION['settings_users_flash_type'] = $delete->rowCount() > 0 ? 'success' : 'error';
+            $_SESSION['settings_users_flash_type'] = $wasDeleted ? 'success' : 'error';
         } elseif ($action === 'create' || $action === 'update') {
             $username = trim((string) ($_POST['username'] ?? ''));
             $password = (string) ($_POST['password'] ?? '');
@@ -144,17 +162,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('Pegawai tidak aktif atau sudah mempunyai akaun pengguna.');
                 }
 
+                $newUserValues = [
+                    'staff_id' => $staffId,
+                    'username' => $username,
+                    'role_id' => $roleId,
+                    'account_status' => $accountStatus
+                ];
                 $insert = $pdo->prepare(
                     'INSERT INTO users (staff_id, username, password, role_id, account_status)
                      VALUES (:staff_id, :username, :password, :role_id, :account_status)'
                 );
-                $insert->execute([
-                    'staff_id' => $staffId,
-                    'username' => $username,
-                    'password' => password_hash($password, PASSWORD_DEFAULT),
-                    'role_id' => $roleId,
-                    'account_status' => $accountStatus
+                $insert->execute($newUserValues + [
+                    'password' => password_hash($password, PASSWORD_DEFAULT)
                 ]);
+                $newUserId = (int) $pdo->lastInsertId();
+
+                stride_try_audit_log($pdo, 'CREATE', 'users', $newUserId, null, $newUserValues, $staffId);
 
                 $_SESSION['settings_users_flash'] = 'Akaun pengguna berjaya dicipta.';
                 $_SESSION['settings_users_flash_type'] = 'success';
@@ -175,6 +198,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($password !== '' && stride_text_length($password) < 6) {
                     throw new RuntimeException('Kata laluan baharu mestilah sekurang-kurangnya 6 aksara.');
                 }
+
+                $oldStmt = $pdo->prepare('SELECT staff_id, username, role_id, account_status FROM users WHERE user_id = :user_id LIMIT 1');
+                $oldStmt->execute(['user_id' => $userId]);
+                $oldUser = $oldStmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
                 if ($password !== '') {
                     $update = $pdo->prepare(
@@ -207,6 +234,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'user_id' => $userId
                     ]);
                 }
+
+                $newUserAudit = [
+                    'username' => $username,
+                    'role_id' => $roleId,
+                    'account_status' => $accountStatus
+                ];
+                if ($password !== '') {
+                    $newUserAudit['password_reset'] = true;
+                }
+                stride_try_audit_log(
+                    $pdo,
+                    'UPDATE',
+                    'users',
+                    $userId,
+                    $oldUser,
+                    $newUserAudit,
+                    !empty($oldUser['staff_id']) ? (int) $oldUser['staff_id'] : null
+                );
 
                 $_SESSION['settings_users_flash'] = 'Maklumat akaun pengguna berjaya dikemaskini.';
                 $_SESSION['settings_users_flash_type'] = 'success';
@@ -353,6 +398,8 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                     <p>Cipta, kemaskini peranan dan kawal status akaun pengguna sistem</p>
                 </div>
             </header>
+
+            <?php require __DIR__ . '/includes/tabs.php'; ?>
 
             <?php if ($flash !== ''): ?>
                 <div class="stride-alert <?= $flashClass ?>" role="status"><?= stride_escape($flash) ?></div>

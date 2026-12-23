@@ -241,3 +241,36 @@ function stride_format_malay_date($date, array $monthsMalay = [])
 
     return $dateObj->format('d') . ' ' . $monthName . ' ' . $dateObj->format('Y');
 }
+
+
+/**
+ * 11. Ambil konfigurasi sistem daripada jadual system_settings
+ */
+function stride_get_system_settings(PDO $pdo, string &$lastUpdated = ''): array
+{
+    $settings = [
+        'organization_name' => '',
+        'system_name' => defined('APP_NAME') ? APP_NAME : 'HR STRIDE',
+        'contact_email' => '',
+        'default_retirement_age' => '60',
+        'retirement_notice_months' => '12'
+    ];
+    $lastUpdated = '';
+
+    try {
+        $rows = $pdo->query('SELECT setting_key, setting_value, updated_at FROM system_settings')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as $row) {
+            $key = (string) ($row['setting_key'] ?? '');
+            if (array_key_exists($key, $settings) && $row['setting_value'] !== null) {
+                $settings[$key] = (string) $row['setting_value'];
+            }
+            if (!empty($row['updated_at']) && $row['updated_at'] > $lastUpdated) {
+                $lastUpdated = (string) $row['updated_at'];
+            }
+        }
+    } catch (PDOException $e) {
+        // Kekalkan nilai asas jika jadual system_settings belum diwujudkan
+    }
+
+    return $settings;
+}

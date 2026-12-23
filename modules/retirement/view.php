@@ -7,6 +7,7 @@
 require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/includes/audit.php';
 
 $recordId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $flashMessage = $_SESSION['retirement_flash'] ?? '';
@@ -222,6 +223,61 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                         <?php endif; ?>
                     </section>
                 </div>
+
+                <?php
+                $recordHistory = stride_get_record_audit_history($pdo, 'staff_retirement', (int) $retirement['retirement_id'], 8);
+                $historyActionBadges = [
+                    'CREATE' => 'success',
+                    'UPDATE' => 'info',
+                    'DELETE' => 'danger',
+                    'ARCHIVE' => 'warning',
+                    'RESTORE' => 'primary'
+                ];
+                ?>
+                <section class="stride-card retirement-info-card retirement-history-card">
+                    <div class="stride-card-header"><h2 class="stride-card-title">Sejarah Rekod</h2></div>
+                    <?php if ($recordHistory): ?>
+                        <div class="stride-table-container stride-table-wrap-flush">
+                            <table class="stride-table stride-table-compact">
+                                <thead>
+                                    <tr>
+                                        <th>Tindakan</th>
+                                        <th>Oleh</th>
+                                        <th>Tarikh &amp; Masa</th>
+                                        <?php if ((int) ($_SESSION['role_id'] ?? 0) === 1): ?>
+                                            <th>Butiran</th>
+                                        <?php endif; ?>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($recordHistory as $hist): ?>
+                                        <?php
+                                        $act = strtoupper((string) ($hist['action'] ?? '-'));
+                                        $badge = $historyActionBadges[$act] ?? 'secondary';
+                                        ?>
+                                        <tr>
+                                            <td><span class="stride-badge stride-badge-<?= stride_escape($badge) ?>"><?= stride_escape($act) ?></span></td>
+                                            <td><?= stride_escape($hist['username'] ?? 'Sistem') ?></td>
+                                            <td><?= stride_escape(stride_format_date($hist['created_at'] ?? null, 'd/m/Y H:i')) ?></td>
+                                            <?php if ((int) ($_SESSION['role_id'] ?? 0) === 1): ?>
+                                                <td>
+                                                    <a class="stride-table-action stride-table-action-view" href="../audit/view.php?id=<?= (int) $hist['log_id'] ?>" title="Lihat log audit">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                </td>
+                                            <?php endif; ?>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php else: ?>
+                        <div class="retirement-placement-empty">
+                            <i class="bi bi-clock-history"></i>
+                            <p>Tiada sejarah perubahan direkodkan untuk rekod ini lagi.</p>
+                        </div>
+                    <?php endif; ?>
+                </section>
 
                 <div class="stride-form-actions retirement-detail-actions">
                     <a class="btn btn-stride-outline" href="index.php"><i class="bi bi-arrow-left"></i> Kembali ke senarai</a>

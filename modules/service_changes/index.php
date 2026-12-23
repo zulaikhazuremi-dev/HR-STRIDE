@@ -7,6 +7,7 @@
 require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/includes/audit.php';
 
 $pageTitle = 'Perubahan Perkhidmatan';
 $currentPage = 'service_changes';
@@ -91,12 +92,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $schemaReady) {
             if (!$changeId || $changeId < 1) {
                 throw new RuntimeException('Rekod perubahan perkhidmatan tidak sah.');
             }
+            $oldStmt = $pdo->prepare(
+                'SELECT change_id, staff_id, change_type_id, effective_date, destination, description
+                 FROM staff_service_changes
+                 WHERE change_id = :change_id
+                 LIMIT 1'
+            );
+            $oldStmt->execute(['change_id' => $changeId]);
+            $oldRow = $oldStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
             $delete = $pdo->prepare('DELETE FROM staff_service_changes WHERE change_id = :change_id');
             $delete->execute(['change_id' => $changeId]);
-            $_SESSION['service_change_flash'] = $delete->rowCount() > 0
+            $wasDeleted = $delete->rowCount() > 0;
+
+            if ($wasDeleted && $oldRow) {
+                stride_try_audit_log(
+                    $pdo,
+                    'DELETE',
+                    'staff_service_changes',
+                    $changeId,
+                    $oldRow,
+                    null,
+                    (int) $oldRow['staff_id']
+                );
+            }
+
+            $_SESSION['service_change_flash'] = $wasDeleted
                 ? 'Rekod perubahan perkhidmatan berjaya dipadam.'
                 : 'Rekod perubahan perkhidmatan tidak ditemui.';
-            $_SESSION['service_change_flash_type'] = $delete->rowCount() > 0 ? 'success' : 'error';
+            $_SESSION['service_change_flash_type'] = $wasDeleted ? 'success' : 'error';
         } elseif ($action === 'create' || $action === 'update') {
             $staffId = filter_var($_POST['staff_id'] ?? null, FILTER_VALIDATE_INT);
             $changeTypeId = filter_var($_POST['change_type_id'] ?? null, FILTER_VALIDATE_INT);
@@ -139,12 +163,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $schemaReady) {
                         (:staff_id, :change_type_id, :effective_date, :destination, :description)'
                 );
                 $save->execute($recordValues);
+                $newChangeId = (int) $pdo->lastInsertId();
+                stride_try_audit_log($pdo, 'CREATE', 'staff_service_changes', $newChangeId, null, $recordValues, $staffId);
                 $_SESSION['service_change_flash'] = 'Rekod perubahan perkhidmatan berjaya ditambah.';
             } else {
                 if (!$changeId || $changeId < 1) {
                     throw new RuntimeException('Rekod perubahan perkhidmatan tidak sah.');
                 }
-                $recordValues['change_id'] = $changeId;
+                $oldStmt = $pdo->prepare(
+                    'SELECT staff_id, change_type_id, effective_date, destination, description
+                     FROM staff_service_changes
+                     WHERE change_id = :change_id
+                     LIMIT 1'
+                );
+                $oldStmt->execute(['change_id' => $changeId]);
+                $oldRow = $oldStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
                 $save = $pdo->prepare(
                     'UPDATE staff_service_changes
                      SET staff_id = :staff_id,
@@ -154,7 +188,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $schemaReady) {
                          description = :description
                      WHERE change_id = :change_id'
                 );
-                $save->execute($recordValues);
+                $save->execute($recordValues + ['change_id' => $changeId]);
+                stride_try_audit_log($pdo, 'UPDATE', 'staff_service_changes', $changeId, $oldRow, $recordValues, $staffId);
                 $_SESSION['service_change_flash'] = 'Rekod perubahan perkhidmatan berjaya dikemaskini.';
             }
             $_SESSION['service_change_flash_type'] = 'success';

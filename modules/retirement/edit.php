@@ -7,6 +7,7 @@
 require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/includes/audit.php';
 
 $recordId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $retirement = null;
@@ -199,6 +200,25 @@ if (!$retirement) {
     // Simpan perubahan jika tiada ralat
     if (!$errors) {
         try {
+            $oldValues = [
+                'jenis_rekod_id' => $retirement['jenis_rekod_id'] !== null ? (int) $retirement['jenis_rekod_id'] : null,
+                'tarikh_bersara' => $retirement['tarikh_bersara'],
+                'jenis_bersara' => $retirement['jenis_bersara'],
+                'status_pemantauan' => $retirement['status_pemantauan'],
+                'catatan' => $retirement['catatan'],
+                'cawangan_id' => $retirement['cawangan_id'] !== null ? (int) $retirement['cawangan_id'] : null,
+                'bahagian_id' => $retirement['bahagian_id'] !== null ? (int) $retirement['bahagian_id'] : null,
+                'unit_id' => $retirement['unit_id'] !== null ? (int) $retirement['unit_id'] : null,
+                'lokasi_penempatan_id' => $retirement['lokasi_penempatan_id'] !== null ? (int) $retirement['lokasi_penempatan_id'] : null
+            ];
+            $newRetirementValues = [
+                'jenis_rekod_id' => $recordTypeId,
+                'tarikh_bersara' => $retirementDate,
+                'jenis_bersara' => $recordTypeName,
+                'status_pemantauan' => $values['status_pemantauan'],
+                'catatan' => $values['catatan'] !== '' ? $values['catatan'] : null
+            ];
+
             $pdo->beginTransaction();
             $update = $pdo->prepare(
                 'UPDATE staff_retirement
@@ -209,12 +229,7 @@ if (!$retirement) {
                      catatan = :catatan
                  WHERE retirement_id = :retirement_id'
             );
-            $update->execute([
-                'jenis_rekod_id' => $recordTypeId,
-                'tarikh_bersara' => $retirementDate,
-                'jenis_bersara' => $recordTypeName,
-                'status_pemantauan' => $values['status_pemantauan'],
-                'catatan' => $values['catatan'] !== '' ? $values['catatan'] : null,
+            $update->execute($newRetirementValues + [
                 'retirement_id' => (int) $retirement['retirement_id']
             ]);
 
@@ -246,6 +261,16 @@ if (!$retirement) {
                     'staff_id' => (int) $retirement['staff_id']
                 ]);
             }
+
+            stride_try_audit_log(
+                $pdo,
+                'UPDATE',
+                'staff_retirement',
+                (int) $retirement['retirement_id'],
+                $oldValues,
+                $newRetirementValues + $validatedPlacementValues,
+                (int) $retirement['staff_id']
+            );
 
             $pdo->commit();
 

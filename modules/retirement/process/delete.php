@@ -7,6 +7,7 @@
 require_once dirname(__DIR__, 3) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 3) . '/includes/functions.php';
 require_once dirname(__DIR__, 3) . '/config/database.php';
+require_once dirname(__DIR__, 3) . '/includes/audit.php';
 
 // Hanya benarkan permintaan POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -32,9 +33,30 @@ if (!$recordId || $recordId < 1) {
 }
 
 try {
+    $oldStmt = $pdo->prepare(
+        'SELECT retirement_id, staff_id, jenis_rekod_id, tarikh_bersara, jenis_bersara, status_pemantauan, catatan
+         FROM staff_retirement
+         WHERE retirement_id = :retirement_id
+         LIMIT 1'
+    );
+    $oldStmt->execute(['retirement_id' => $recordId]);
+    $oldRow = $oldStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
     $delete = $pdo->prepare('DELETE FROM staff_retirement WHERE retirement_id = :retirement_id');
     $delete->execute(['retirement_id' => $recordId]);
     $wasDeleted = $delete->rowCount() > 0;
+
+    if ($wasDeleted && $oldRow) {
+        stride_try_audit_log(
+            $pdo,
+            'DELETE',
+            'staff_retirement',
+            $recordId,
+            $oldRow,
+            null,
+            !empty($oldRow['staff_id']) ? (int) $oldRow['staff_id'] : null
+        );
+    }
 
     $_SESSION['retirement_flash_type'] = $wasDeleted ? 'success' : 'error';
     $_SESSION['retirement_flash'] = $wasDeleted

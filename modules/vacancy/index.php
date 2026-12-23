@@ -8,6 +8,7 @@ session_start();
 
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/includes/audit.php';
 
 // Tetapan halaman
 $pageTitle = 'Kekosongan Jawatan';
@@ -86,14 +87,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Rekod perjawatan tidak sah.');
             }
 
-            // Dapatkan position_id sebelum rekod dipadam
-            $findPosition = $pdo->prepare(
-                'SELECT position_id
-                 FROM position_establishments
-                 WHERE establishment_id = :id'
+            // Dapatkan butiran rekod sebelum dipadam untuk tujuan sejarah audit
+            $findOld = $pdo->prepare(
+                'SELECT pe.establishment_id, pe.position_id, p.position_name, pe.lokasi_penempatan_id,
+                        pe.approved_count, pe.filled_count, pe.tindakan, pe.catatan
+                 FROM position_establishments pe
+                 LEFT JOIN positions p ON p.position_id = pe.position_id
+                 WHERE pe.establishment_id = :id
+                 LIMIT 1'
             );
-            $findPosition->execute(['id' => $id]);
-            $positionId = $findPosition->fetchColumn();
+            $findOld->execute(['id' => $id]);
+            $oldRow = $findOld->fetch(PDO::FETCH_ASSOC) ?: null;
+            $positionId = $oldRow['position_id'] ?? false;
 
             $statement = $pdo->prepare(
                 'DELETE FROM position_establishments
@@ -118,6 +123,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                     $removePosition->execute(['position_id' => $positionId]);
                 }
+            }
+
+            if ($wasDeleted && $oldRow) {
+                stride_try_audit_log($pdo, 'DELETE', 'position_establishments', $id, $oldRow, null);
             }
 
             $_SESSION['vacancy_flash'] = $wasDeleted
@@ -177,6 +186,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'action' => $actionType,
                     'note' => $note
                 ]);
+                $newEstId = (int) $pdo->lastInsertId();
+
+                stride_try_audit_log($pdo, 'CREATE', 'position_establishments', $newEstId, null, [
+                    'position_name' => $name,
+                    'lokasi_penempatan_id' => $locationId,
+                    'approved_count' => $total,
+                    'filled_count' => $filled,
+                    'tindakan' => $actionType,
+                    'catatan' => $note
+                ]);
 
                 $pdo->commit();
                 $_SESSION['vacancy_flash'] = 'Jawatan berjaya ditambah.';
@@ -188,12 +207,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $findPosition = $pdo->prepare(
-                    'SELECT position_id
-                     FROM position_establishments
-                     WHERE establishment_id = :id'
+                    'SELECT pe.position_id, p.position_name, pe.lokasi_penempatan_id,
+                            pe.approved_count, pe.filled_count, pe.tindakan, pe.catatan
+                     FROM position_establishments pe
+                     LEFT JOIN positions p ON p.position_id = pe.position_id
+                     WHERE pe.establishment_id = :id
+                     LIMIT 1'
                 );
                 $findPosition->execute(['id' => $id]);
-                $positionId = $findPosition->fetchColumn();
+                $oldRow = $findPosition->fetch(PDO::FETCH_ASSOC) ?: null;
+                $positionId = $oldRow['position_id'] ?? false;
                 if (!$positionId) {
                     throw new RuntimeException('Rekod perjawatan tidak ditemui.');
                 }
@@ -229,6 +252,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'action' => $actionType,
                     'note' => $note,
                     'id' => $id
+                ]);
+
+                stride_try_audit_log($pdo, 'UPDATE', 'position_establishments', $id, $oldRow, [
+                    'position_name' => $name,
+                    'lokasi_penempatan_id' => $locationId,
+                    'approved_count' => $total,
+                    'filled_count' => $filled,
+                    'tindakan' => $actionType,
+                    'catatan' => $note
                 ]);
 
                 $pdo->commit();

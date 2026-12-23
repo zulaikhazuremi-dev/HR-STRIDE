@@ -1,6 +1,6 @@
 # Panduan Migrasi Pangkalan Data HR STRIDE
 
-Jalankan fail SQL mengikut urutan nombor dari `001` hingga `016` ke atas pangkalan data `hr_stride`:
+Jalankan fail SQL mengikut urutan nombor dari `001` hingga `017` ke atas pangkalan data `hr_stride`:
 
 1. `001_create_staff_retirement.sql` — Cipta jadual rujukan `ref_jenis_rekod_persaraan` dan jadual `staff_retirement`.
 2. `002_create_vacancy_positions.sql` — Versi awal jadual `vacancy_positions` (digantikan oleh migrasi `004` dan `005`).
@@ -18,3 +18,4 @@ Jalankan fail SQL mengikut urutan nombor dari `001` hingga `016` ke atas pangkal
 14. `014_create_staff_basic_lookups.sql` — Cipta jadual rujukan asas pekerja (`gelaran`, `bangsa`, `agama`, `jantina`, `status_perkahwinan`).
 15. `015_seed_default_permissions.sql` — Isi senarai kebenaran asas modul dan berikan kepada peranan Admin (`role_id = 1`).
 16. `016_complete_reports_promotion.sql` — Cipta jadual `kategori_perjawatan` dan `staff_promotion_history` serta kemas kini label pilihan penapis kenaikan pangkat pada modul Laporan.
+17. `017_create_settings_and_audit_tables.sql` — Cipta jadual `audit_logs` untuk Sejarah Audit Trail dan jadual `system_settings` berserta nilai lalai Tetapan Sistem.

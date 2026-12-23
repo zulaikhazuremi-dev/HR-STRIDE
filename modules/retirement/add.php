@@ -7,6 +7,7 @@
 require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/includes/audit.php';
 
 $pageTitle = 'Tambah Rekod Pegawai Bersara';
 $currentPage = 'retirement';
@@ -151,6 +152,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$loadError) {
                 throw new RuntimeException('Pegawai ini sudah mempunyai rekod persaraan.');
             }
 
+            $insertData = [
+                'staff_id' => $staffId,
+                'jenis_rekod_id' => $recordTypeId,
+                'tarikh_bersara' => $retirementDate,
+                'jenis_bersara' => $recordTypeName,
+                'status_pemantauan' => $values['status_pemantauan']
+            ];
             $insert = $pdo->prepare(
                 'INSERT INTO staff_retirement
                     (staff_id, jenis_rekod_id, tarikh_bersara,
@@ -159,13 +167,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$loadError) {
                     (:staff_id, :jenis_rekod_id, :tarikh_bersara,
                      :jenis_bersara, :status_pemantauan)'
             );
-            $insert->execute([
-                'staff_id' => $staffId,
-                'jenis_rekod_id' => $recordTypeId,
-                'tarikh_bersara' => $retirementDate,
-                'jenis_bersara' => $recordTypeName,
-                'status_pemantauan' => $values['status_pemantauan']
-            ]);
+            $insert->execute($insertData);
+            $newRetirementId = (int) $pdo->lastInsertId();
+
+            stride_try_audit_log($pdo, 'CREATE', 'staff_retirement', $newRetirementId, null, $insertData, $staffId);
 
             $pdo->commit();
             $_SESSION['retirement_flash'] = 'Rekod persaraan berjaya ditambah.';

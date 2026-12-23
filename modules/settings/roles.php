@@ -7,6 +7,8 @@
 require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
 require_once dirname(__DIR__, 2) . '/includes/functions.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/auth/permission_check.php';
+require_once dirname(__DIR__, 2) . '/includes/audit.php';
 
 // Hanya Admin dibenarkan mengurus peranan dan kebenaran pengguna
 if ((int) ($_SESSION['role_id'] ?? 0) !== 1) {
@@ -70,13 +72,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Peranan ini masih digunakan oleh akaun pengguna. Tukar peranan pengguna terlebih dahulu.');
             }
 
+            $oldRoleStmt = $pdo->prepare('SELECT role_id, role_name, description FROM roles WHERE role_id = :role_id LIMIT 1');
+            $oldRoleStmt->execute(['role_id' => $roleId]);
+            $oldRole = $oldRoleStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
             $delete = $pdo->prepare('DELETE FROM roles WHERE role_id = :role_id');
             $delete->execute(['role_id' => $roleId]);
+            $wasDeleted = $delete->rowCount() > 0;
 
-            $_SESSION['settings_roles_flash'] = $delete->rowCount() > 0
+            if ($wasDeleted && $oldRole) {
+                stride_try_audit_log($pdo, 'DELETE', 'roles', $roleId, $oldRole, null);
+            }
+
+            $_SESSION['settings_roles_flash'] = $wasDeleted
                 ? 'Peranan berjaya dipadam.'
                 : 'Peranan tidak ditemui.';
-            $_SESSION['settings_roles_flash_type'] = $delete->rowCount() > 0 ? 'success' : 'error';
+            $_SESSION['settings_roles_flash_type'] = $wasDeleted ? 'success' : 'error';
         } elseif ($action === 'create' || $action === 'update') {
             $roleName = trim((string) ($_POST['role_name'] ?? ''));
             $description = trim((string) ($_POST['description'] ?? ''));
@@ -107,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->beginTransaction();
 
+            $oldRoleAudit = null;
             if ($action === 'create') {
                 $insert = $pdo->prepare(
                     'INSERT INTO roles (role_name, description)
@@ -127,6 +139,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Kekalkan nama peranan utama Admin
                 if ($roleId === 1) {
                     $roleName = 'Admin';
+                }
+
+                $oldRoleStmt = $pdo->prepare('SELECT role_name, description FROM roles WHERE role_id = :role_id LIMIT 1');
+                $oldRoleStmt->execute(['role_id' => $roleId]);
+                $oldRoleAudit = $oldRoleStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+                if ($oldRoleAudit !== null) {
+                    $oldPermsStmt = $pdo->prepare('SELECT permission_id FROM role_permissions WHERE role_id = :role_id ORDER BY permission_id');
+                    $oldPermsStmt->execute(['role_id' => $roleId]);
+                    $oldRoleAudit['permissions'] = array_map('intval', $oldPermsStmt->fetchAll(PDO::FETCH_COLUMN));
                 }
 
                 $update = $pdo->prepare(
@@ -159,6 +180,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
             }
+
+            stride_try_audit_log(
+                $pdo,
+                $action === 'create' ? 'CREATE' : 'UPDATE',
+                'roles',
+                $roleId,
+                $oldRoleAudit,
+                [
+                    'role_name' => $roleName,
+                    'description' => $description !== '' ? $description : null,
+                    'permissions' => $validPermissionIds
+                ]
+            );
 
             $pdo->commit();
             $_SESSION['settings_roles_flash_type'] = 'success';
@@ -256,18 +290,7 @@ try {
 }
 
 // Papar nama modul mengikut nama antara muka (sidebar), bukan kod dalaman
-$permissionLabels = [
-    'dashboard.view' => 'Dashboard',
-    'staff.view' => 'Maklumat Pegawai (Lihat)',
-    'staff.manage' => 'Maklumat Pegawai (Urus)',
-    'promotion.manage' => 'Kenaikan Pangkat',
-    'retirement.manage' => 'Pegawai Bersara',
-    'service_changes.manage' => 'Perubahan Perkhidmatan',
-    'vacancy.manage' => 'Kekosongan Jawatan',
-    'reports.view' => 'Laporan',
-    'settings.manage' => 'Tetapan',
-    'audit.view' => 'Sejarah Audit Trail'
-];
+$permissionLabels = stride_get_permission_labels();
 
 require_once dirname(__DIR__, 2) . '/includes/header.php';
 ?>
@@ -284,6 +307,8 @@ require_once dirname(__DIR__, 2) . '/includes/header.php';
                     <p>Urus peranan sistem dan tetapkan kebenaran capaian modul</p>
                 </div>
             </header>
+
+            <?php require __DIR__ . '/includes/tabs.php'; ?>
 
             <?php if ($flash !== ''): ?>
                 <div class="stride-alert <?= $flashClass ?>" role="status"><?= stride_escape($flash) ?></div>

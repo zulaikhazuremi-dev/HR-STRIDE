@@ -151,7 +151,53 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 4. Dialog pengesahan padam (diguna bersama oleh users.php dan roles.php)
+    // 4. Modal Pengurusan Data Induk (Tambah / Sunting Rekod Rujukan)
+    const masterModal = document.getElementById("masterDataModal");
+    const masterForm = document.getElementById("masterDataForm");
+    if (masterModal && masterForm) {
+        const masterTitle = document.getElementById("masterDataModalTitle");
+        const masterAction = document.getElementById("masterAction");
+        const masterRecordId = document.getElementById("masterRecordId");
+        const masterNameInput = document.getElementById("masterNameValue");
+        const masterStatusSelect = document.getElementById("masterStatusAktif");
+        const extraInputs = masterForm.querySelectorAll("[data-extra-field]");
+        const entityLabel = masterTitle ? (masterTitle.dataset.label || "Rekod") : "Rekod";
+
+        document.querySelectorAll("[data-new-master]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                masterForm.reset();
+                if (masterTitle) masterTitle.textContent = "Tambah " + entityLabel;
+                masterAction.value = "create";
+                masterRecordId.value = "";
+                if (masterStatusSelect) masterStatusSelect.value = "1";
+            });
+        });
+
+        document.querySelectorAll("[data-edit-master]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                if (masterTitle) masterTitle.textContent = "Sunting " + entityLabel;
+                masterAction.value = "update";
+                masterRecordId.value = button.dataset.recordId || "";
+                masterNameInput.value = button.dataset.nameValue || "";
+                if (masterStatusSelect) {
+                    masterStatusSelect.value = button.dataset.status || "1";
+                }
+
+                let extraValues = {};
+                try {
+                    extraValues = JSON.parse(button.dataset.extra || "{}");
+                } catch (error) {
+                    extraValues = {};
+                }
+                extraInputs.forEach(function (input) {
+                    const key = input.dataset.extraField;
+                    input.value = extraValues[key] !== undefined ? extraValues[key] : "";
+                });
+            });
+        });
+    }
+
+    // 6. Dialog pengesahan padam (diguna bersama oleh users.php, roles.php dan master_data.php)
     const deleteDialog = document.getElementById("settingsDeleteDialog");
     const confirmDeleteButton = document.getElementById("confirmSettingsDelete");
     let pendingForm = null;
