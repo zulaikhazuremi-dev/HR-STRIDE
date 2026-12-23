@@ -114,6 +114,12 @@ $kategoriList = $stmt->fetchAll();
 $where = [];
 $params = [];
 
+// Kecualikan MySTEP, Protégé dan Latihan Industri
+$where[] = "(
+    s.status_lantikan_id IS NULL
+    OR s.status_lantikan_id NOT IN (2, 3, 7)
+)";
+
 
 // Search
 if ($search !== '') {
@@ -230,6 +236,7 @@ $sql = "
     SELECT DISTINCT
 
         s.staff_id,
+        s.record_status,
         s.staff_code,
         s.full_name,
         s.no_jabatan,
@@ -550,6 +557,7 @@ require_once __DIR__ . '/../../includes/header.php';
 
                                 <tr>
                                     <th>Bil.</th>
+                                    <th>Kod Staf</th>
                                     <th>Nama Mengikut Kad Pengenalan</th>
                                     <th>No. Jabatan</th>
                                     <th>No. K/P</th>
@@ -566,7 +574,7 @@ require_once __DIR__ . '/../../includes/header.php';
                                 <?php if (empty($staffList)): ?>
 
                                     <tr>
-                                        <td colspan="8" class="text-center py-4">
+                                        <td colspan="9" class="text-center py-4">
                                             Tiada rekod pekerja dijumpai.
                                         </td>
                                     </tr>
@@ -579,6 +587,10 @@ require_once __DIR__ . '/../../includes/header.php';
 
                                             <td>
                                                 <?= $offset + $index + 1 ?>
+                                            </td>
+
+                                            <td>
+                                                <?= stride_escape($staff['staff_code'] ?? '-') ?>
                                             </td>
 
                                             <td>
@@ -623,54 +635,72 @@ require_once __DIR__ . '/../../includes/header.php';
 
                                                 <div class="d-flex justify-content-center gap-2">
 
-                                                        <!-- Lihat -->
-                                                        <a
-                                                            href="<?= $baseUrl ?>/modules/staff/view.php?id=<?= (int) $staff['staff_id'] ?>"
-                                                            class="btn btn-sm btn-outline-primary"
-                                                            title="Lihat Maklumat"
-                                                        >
-                                                            <i class="bi bi-eye"></i>
-                                                        </a>
+                                                            <?php if ($staff['record_status'] === 'draft'): ?>
 
-                                                        <!-- Sunting -->
-                                                        <a
-                                                            href="<?= $baseUrl ?>/modules/staff/edit.php?id=<?= (int) $staff['staff_id'] ?>"
-                                                            class="btn btn-sm btn-outline-secondary"
-                                                            title="Sunting Maklumat"
-                                                        >
-                                                            <i class="bi bi-pencil"></i>
-                                                        </a>
+                                                                <!-- Sambung Draft -->
+                                                                <a
+                                                                    href="<?= $baseUrl ?>/modules/staff/add.php?staff_id=<?= (int) $staff['staff_id'] ?>"
+                                                                    class="btn btn-sm btn-warning"
+                                                                    title="Sambung Rekod Draft"
+                                                                >
+                                                                    <i class="bi bi-pencil-square"></i>
+                                                                    Sambung
+                                                                </a>
 
-                                                        <!-- Nyahaktif: untuk pekerja aktif sahaja -->
-                                                        <?php if ((int) $staff['is_active'] === 1): ?>
+                                                            <?php else: ?>
 
-                                                            <!-- Butang Nyahaktif -->
-                                                            <button
-                                                                type="button"
-                                                                class="btn btn-sm btn-outline-danger"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#deactivateModal<?= (int) $staff['staff_id'] ?>"
-                                                                title="Nyahaktif Pekerja"
-                                                            >
-                                                                <i class="bi bi-person-x"></i>
-                                                            </button>
+                                                                <!-- Lihat -->
+                                                                <a
+                                                                    href="<?= $baseUrl ?>/modules/staff/view.php?id=<?= (int) $staff['staff_id'] ?>"
+                                                                    class="btn btn-sm btn-outline-primary"
+                                                                    title="Lihat Maklumat"
+                                                                >
+                                                                    <i class="bi bi-eye"></i>
+                                                                </a>
 
-                                                        <?php else: ?>
+                                                                <!-- Sunting -->
+                                                                <a
+                                                                    href="<?= $baseUrl ?>/modules/staff/add.php?staff_id=<?= (int) $staff['staff_id'] ?>&mode=edit"
+                                                                    class="btn btn-sm btn-outline-secondary"
+                                                                    title="Sunting Maklumat"
+                                                                >
+                                                                    <i class="bi bi-pencil"></i>
+                                                                </a>
 
-                                                            <!-- Butang Aktifkan Semula -->
-                                                            <button
-                                                                type="button"
-                                                                class="btn btn-sm btn-outline-success"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#activateModal<?= (int) $staff['staff_id'] ?>"
-                                                                title="Aktifkan Semula"
-                                                            >
-                                                                <i class="bi bi-person-check"></i>
-                                                            </button>
+                                                            <?php endif; ?>
 
-                                                        <?php endif; ?>
+                                                            <!-- Butang Nyahaktif / Aktifkan Semula -->
+                                                            <?php if ($staff['record_status'] !== 'draft'): ?>
 
-                                                    </div>
+                                                                <?php if ((int) $staff['is_active'] === 1): ?>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        class="btn btn-sm btn-outline-danger"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#deactivateModal<?= (int) $staff['staff_id'] ?>"
+                                                                        title="Nyahaktif Pekerja"
+                                                                    >
+                                                                        <i class="bi bi-person-x"></i>
+                                                                    </button>
+
+                                                                <?php else: ?>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        class="btn btn-sm btn-outline-success"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#activateModal<?= (int) $staff['staff_id'] ?>"
+                                                                        title="Aktifkan Semula"
+                                                                    >
+                                                                        <i class="bi bi-person-check"></i>
+                                                                    </button>
+
+                                                                <?php endif; ?>
+
+                                                            <?php endif; ?>
+
+                                                        </div>
 
                                             </td>
 

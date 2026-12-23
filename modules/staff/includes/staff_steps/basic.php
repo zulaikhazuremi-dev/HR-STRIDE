@@ -41,35 +41,37 @@ $statusList = $pdo->query("
 
     <div class="row g-3">
 
-        <!-- Nama -->
+        <!-- A. Maklumat Identiti -->
+        <div class="col-12">
+            <h6 class="fw-bold mb-2">A. Maklumat Identiti</h6>
+            <hr class="mt-0">
+        </div>
+
         <div class="col-md-6">
             <label class="form-label">
                 Nama Mengikut Kad Pengenalan <span class="text-danger">*</span>
             </label>
-            <input type="text" name="full_name"
+            <input type="text" name="full_name" id="full_name" value="<?= stride_escape($staff['full_name'] ?? '') ?>"
                    class="form-control" required>
         </div>
 
-        <!-- No KP -->
         <div class="col-md-3">
             <label class="form-label">
                 No. K/P Baru <span class="text-danger">*</span>
             </label>
             <input type="text" name="ic_number"
-                   class="form-control" maxlength="20" required>
+                   class="form-control"  value="<?= stride_escape($staff['ic_number'] ?? '') ?>" maxlength="20" required>
         </div>
 
-        <!-- No Jabatan -->
         <div class="col-md-3">
             <label class="form-label">
                 No. Jabatan <span class="text-danger">*</span>
             </label>
-            <input type="text" name="no_jabatan"
+            <input type="text" name="no_jabatan" value="<?= stride_escape($staff['no_jabatan'] ?? '') ?>"
                    class="form-control" maxlength="30" required>
         </div>
 
-        <!-- Gelaran -->
-        <div class="col-md-3">
+        <!-- <div class="col-md-3">
             <label class="form-label">Gelaran</label>
             <select name="gelaran_id" class="form-select">
                 <option value="">Pilih Gelaran</option>
@@ -79,9 +81,54 @@ $statusList = $pdo->query("
                     </option>
                 <?php endforeach; ?>
             </select>
+        </div> -->
+
+
+        <!-- Gelaran -->
+        <div class="col-md-6">
+            <label class="form-label">
+                Gelaran
+                <small class="text-muted">(Boleh pilih lebih daripada satu)</small>
+            </label>
+
+            <div class="border rounded p-3">
+                <div class="row g-2">
+                    <?php
+                        $selectedGelaranIds = array_map('intval', $selectedGelaranIds ?? []);
+                        ?>
+                    <?php foreach ($gelaranList as $item): ?>
+                        <div class="col-md-4 col-6">
+                            <div class="form-check">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    name="gelaran_ids[]"
+                                    id="gelaran_<?= (int)$item['gelaran_id'] ?>"
+                                    value="<?= (int) $item['gelaran_id'] ?>"
+       <?= in_array((int) $item['gelaran_id'], $selectedGelaranIds, true) ? 'checked' : '' ?>
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="gelaran_<?= (int)$item['gelaran_id'] ?>"
+                                >
+                                    <?= stride_escape($item['nama_gelaran']) ?>
+                                </label>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
         </div>
 
-        <!-- Jantina -->
+
+
+        <!-- B. Maklumat Peribadi -->
+        <div class="col-12 mt-4">
+            <h6 class="fw-bold mb-2">B. Maklumat Peribadi</h6>
+            <hr class="mt-0">
+        </div>
+
         <div class="col-md-3">
             <label class="form-label">
                 Jantina <span class="text-danger">*</span>
@@ -89,14 +136,14 @@ $statusList = $pdo->query("
             <select name="jantina_id" class="form-select" required>
                 <option value="">Pilih Jantina</option>
                 <?php foreach ($jantinaList as $item): ?>
-                    <option value="<?= (int)$item['id'] ?>">
+                    <option value="<?= (int) $item['id'] ?>"
+                        <?= (int) ($staff['jantina_id'] ?? 0) === (int) $item['id'] ? 'selected' : '' ?>>
                         <?= stride_escape($item['nama_jantina']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
 
-        <!-- Bangsa -->
         <div class="col-md-3">
             <label class="form-label">
                 Bangsa <span class="text-danger">*</span>
@@ -104,14 +151,14 @@ $statusList = $pdo->query("
             <select name="bangsa_id" class="form-select" required>
                 <option value="">Pilih Bangsa</option>
                 <?php foreach ($bangsaList as $item): ?>
-                    <option value="<?= (int)$item['bangsa_id'] ?>">
+                    <option value="<?= (int) $item['bangsa_id'] ?>"
+                        <?= (int) ($staff['bangsa_id'] ?? 0) === (int) $item['bangsa_id'] ? 'selected' : '' ?>>
                         <?= stride_escape($item['nama_bangsa']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
 
-        <!-- Agama -->
         <div class="col-md-3">
             <label class="form-label">
                 Agama <span class="text-danger">*</span>
@@ -119,119 +166,102 @@ $statusList = $pdo->query("
             <select name="agama_id" class="form-select" required>
                 <option value="">Pilih Agama</option>
                 <?php foreach ($agamaList as $item): ?>
-                    <option value="<?= (int)$item['id'] ?>">
+                    <option value="<?= (int) $item['id'] ?>"
+                        <?= (int) ($staff['agama_id'] ?? 0) === (int) $item['id'] ? 'selected' : '' ?>>
                         <?= stride_escape($item['nama_agama']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
 
-        <!-- Status Perkahwinan -->
         <div class="col-md-3">
             <label class="form-label">Status Perkahwinan</label>
             <select name="marital_status_id" class="form-select">
                 <option value="">Pilih Status</option>
                 <?php foreach ($statusList as $item): ?>
-                    <option value="<?= (int)$item['status_perkahwinan_id'] ?>">
+                    <option value="<?= (int) $item['status_perkahwinan_id'] ?>"
+                        <?= (int) ($staff['marital_status_id'] ?? 0) === (int) $item['status_perkahwinan_id'] ? 'selected' : '' ?>>
                         <?= stride_escape($item['nama_status']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
 
-        <!-- Tarikh Lahir -->
         <div class="col-md-3">
             <label class="form-label">
                 Tarikh Lahir <span class="text-danger">*</span>
             </label>
-            <input type="date" name="tarikh_lahir"
-                   id="tarikh_lahir" class="form-control" required>
+            <input type="date"
+            name="tarikh_lahir"
+            id="tarikh_lahir"
+            class="form-control"
+            value="<?= stride_escape($staff['tarikh_lahir'] ?? '') ?>">
         </div>
 
-        <!-- Umur -->
         <div class="col-md-3">
             <label class="form-label">Umur</label>
-            <input type="number" name="umur" id="umur"
-                   class="form-control" readonly>
-        </div>
-
-        <!-- Umur Bersara -->
-        <div class="col-md-3">
-            <label class="form-label">Umur Bersara</label>
-            <input type="number" name="umur_bersara"
-                   class="form-control">
-        </div>
-
-        <!-- Tarikh Bersara -->
-        <div class="col-md-3">
-            <label class="form-label">Tarikh Bersara / Kontrak</label>
-            <input type="date" name="tarikh_bersara"
-                   class="form-control">
-        </div>
-
-        <!-- Tahun Bersara -->
-        <div class="col-md-3">
-            <label class="form-label">Tahun Bersara</label>
-            <input type="number" name="tahun_bersara"
-                   class="form-control" min="1900" max="2200">
+            <input type="number"
+                name="umur"
+                id="umur"
+                class="form-control"
+                readonly>
         </div>
 
 
-        <!-- Pembahagi Maklumat Peribadi -->
+        <!-- C. Maklumat Perhubungan -->
+        <div class="col-12 mt-4">
+            <h6 class="fw-bold mb-2">C. Maklumat Perhubungan</h6>
+            <hr class="mt-0">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">
+                No. Telefon <span class="text-danger">*</span>
+            </label>
+            <input type="tel" name="phone_number" value="<?= stride_escape($staff['phone_number'] ?? '') ?>"
+                   class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">
+                E-mel <span class="text-danger">*</span>
+            </label>
+            <input type="email" name="email"
+                   class="form-control" value="<?= stride_escape($staff['email'] ?? '') ?>" required>
+        </div>
+
         <div class="col-12">
-            <hr class="my-3">
-            <h6 class="fw-bold mb-3">
-                <i class="bi bi-house-door me-2"></i>
-                Maklumat Peribadi
-            </h6>
+            <label class="form-label">
+                Alamat <span class="text-danger">*</span>
+            </label>
+            <textarea name="address" class="form-control" id="address"
+                      rows="3" required
+                      placeholder="Masukkan alamat tempat tinggal"><?= stride_escape($staff['address'] ?? '') ?></textarea>
         </div>
 
-        <!-- Alamat -->
-        <div class="col-12">
-            <label class="form-label">Alamat</label>
-            <textarea name="address"
-                    class="form-control"
-                    rows="3"
-                    placeholder="Masukkan alamat tempat tinggal"></textarea>
+        <div class="col-md-4">
+            <label class="form-label">
+                Poskod <span class="text-danger">*</span>
+            </label>
+            <input type="text" name="postcode" id="postcode"
+                   class="form-control" maxlength="10" value="<?= stride_escape($staff['postcode'] ?? '') ?>" required>
         </div>
 
-        <!-- Bandar -->
-        <div class="col-md-6">
-            <label class="form-label">Bandar</label>
-            <input type="text"
-                name="city"
-                class="form-control"
-                placeholder="Masukkan bandar">
+        <div class="col-md-4">
+            <label class="form-label">
+                Bandar <span class="text-danger">*</span>
+            </label>
+            <input type="text" name="city" id="city"
+                   class="form-control" value="<?= stride_escape($staff['city'] ?? '') ?>" required>
         </div>
 
-        <!-- Negeri -->
-        <div class="col-md-6">
-            <label class="form-label">Negeri</label>
-            <input type="text"
-                name="state"
-                class="form-control"
-                placeholder="Masukkan negeri">
+        <div class="col-md-4">
+            <label class="form-label">
+                Negeri <span class="text-danger">*</span>
+            </label>
+            <input type="text" name="state" id="state"
+                   class="form-control"  value="<?= stride_escape($staff['state'] ?? '') ?>" required>
         </div>
-
-        <!-- Poskod -->
-        <div class="col-md-6">
-            <label class="form-label">Poskod</label>
-            <input type="text"
-                name="postcode"
-                class="form-control"
-                maxlength="10"
-                placeholder="Contoh: 43000">
-        </div>
-
-        <!-- No Telefon -->
-        <div class="col-md-6">
-            <label class="form-label">No. Telefon</label>
-            <input type="text"
-                name="phone_number"
-                class="form-control"
-                placeholder="Contoh: 0123456789">
-        </div>
-
 
     </div>
 </div>

@@ -4,7 +4,7 @@
 $currentPage = $currentPage ?? 'dashboard';
 
 // Pages that should keep their submenu expanded
-$staffPages = ['staff', 'staff-profile', 'staff-create'];
+$staffPages = ['staff', 'staff-profile', 'staff-create', 'staff-programs'];
 $promotionPages = ['promotion'];
 $retirementPages = ['retirement'];
 $auditPages = ['audit'];
@@ -67,6 +67,12 @@ $auditPages = ['audit'];
                     <a href="<?= $baseUrl ?>/modules/staff/index.php"
                        class="<?= $currentPage === 'staff' ? 'active' : '' ?>">
                         Senarai Pegawai
+                    </a>
+                </li>
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/staff/program_list.php"
+                    class="<?= $currentPage === 'staff-programs' ? 'active' : '' ?>">
+                        MySTEP / Protégé / Intern
                     </a>
                 </li>
                 <li>
