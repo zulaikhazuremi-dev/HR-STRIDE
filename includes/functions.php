@@ -219,3 +219,101 @@ function stride_format_malay_date($date, array $monthsMalay = [])
 
     return $dateObj->format('d') . ' ' . $monthName . ' ' . $dateObj->format('Y');
 }
+
+/**
+ * 11. Paparkan status kenaikan pangkat dengan warna berbeza
+ */
+function stride_promotion_status_badge($status)
+{
+    $statuses = [
+        'Belum Diambil Tindakan' => [
+            'class' => 'secondary'
+        ],
+        'Dalam Tindakan' => [
+            'class' => 'primary'
+        ],
+        'Menunggu Tindakan Pihak Berkaitan' => [
+            'class' => 'warning'
+        ],
+        'Selesai Diuruskan' => [
+            'class' => 'success'
+        ],
+        'Tidak Diteruskan' => [
+            'class' => 'danger'
+        ]
+    ];
+
+    $badge = $statuses[$status] ?? [
+        'class' => 'secondary'
+    ];
+
+    return '<span class="badge text-bg-' .
+        stride_escape($badge['class']) . '">' .
+        stride_escape($status ?: '-') .
+        '</span>';
+}
+
+
+/**
+ * 12. Paparkan status kelayakan kenaikan pangkat
+ */
+function stride_eligibility_status_badge($status)
+{
+    $statuses = [
+        'Belum Layak' => [
+            'class' => 'secondary'
+        ],
+        'Layak Disemak' => [
+            'class' => 'success'
+        ],
+        'Perlu Semakan HR' => [
+            'class' => 'warning'
+        ],
+        'Disahkan' => [
+            'class' => 'success'
+        ],
+        'Perlu Pembetulan' => [
+            'class' => 'warning'
+        ],
+        'Tidak Dapat Disahkan' => [
+            'class' => 'danger'
+        ]
+    ];
+
+    $badge = $statuses[$status] ?? [
+        'class' => 'secondary'
+    ];
+
+    return '<span class="badge text-bg-' .
+        stride_escape($badge['class']) . '">' .
+        stride_escape($status ?: '-') .
+        '</span>';
+}
+
+
+// function getStatusBadge($status)
+// {
+//     $statusColors = [
+//         // Promotion process
+//         'Belum Diambil Tindakan' => 'secondary',
+//         'Dalam Tindakan' => 'primary',
+//         'Menunggu Tindakan Pihak Berkaitan' => 'warning',
+//         'Selesai Diuruskan' => 'success',
+//         'Tidak Diteruskan' => 'danger',
+
+//         // Promotion eligibility review
+//         'Disahkan' => 'success',
+//         'Perlu Pembetulan' => 'warning',
+//         'Tidak Dapat Disahkan' => 'danger',
+
+//         // Notification
+//         'Pending' => 'warning',
+//         'Completed' => 'success',
+//     ];
+
+//     $color = $statusColors[$status] ?? 'secondary';
+
+//     return '<span class="badge bg-' . $color . '">' .
+//         htmlspecialchars($status, ENT_QUOTES, 'UTF-8') .
+//         '</span>';
+// }
