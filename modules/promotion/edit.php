@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../auth/auth_check.php';
 require_once __DIR__ . '/../../config/database.php';
 
 require_once __DIR__ . '/../../includes/audit.php';
-
+require_once __DIR__ . '/../../includes/functions.php';
 // Get promotion ID
 $promotion_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 

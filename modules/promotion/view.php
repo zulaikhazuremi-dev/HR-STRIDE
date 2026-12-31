@@ -6,6 +6,8 @@ require_once __DIR__ . '/../../auth/auth_check.php';
 // Database connection
 require_once __DIR__ . '/../../config/database.php';
 
+require_once __DIR__ . '/../../includes/functions.php';
+
 // Get promotion ID
 $promotion_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
@@ -80,6 +82,31 @@ $historyStmt->execute([
 ]);
 
 $promotionHistory = $historyStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+// Get HR action history
+$actionSql = "
+    SELECT
+        pah.action_id,
+        pah.old_status,
+        pah.new_status,
+        pah.catatan,
+        pah.created_at,
+        u.username
+    FROM promotion_action_history pah
+    LEFT JOIN users u
+        ON pah.updated_by = u.user_id
+    WHERE pah.promotion_id = :promotion_id
+    ORDER BY pah.created_at DESC, pah.action_id DESC
+";
+
+$actionStmt = $pdo->prepare($actionSql);
+
+$actionStmt->execute([
+    ':promotion_id' => $promotion_id
+]);
+
+$actionHistory = $actionStmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Page configuration
 $pageTitle = 'Butiran Kenaikan Pangkat';
@@ -320,63 +347,189 @@ $currentPage = 'promotion';
 
 
 
-            <!-- Status and Approval Information -->
+            
+            <!-- HR Action Management -->
             <div class="card border-0 shadow-sm mb-4">
 
                 <div class="card-header bg-white py-3">
                     <h6 class="fw-bold mb-0">
                         <i class="bi bi-clipboard-check me-2"></i>
-                        Status dan Maklumat Kelulusan
+                        Pengurusan Tindakan HR
                     </h6>
                 </div>
 
                 <div class="card-body">
 
-                    <div class="row g-3">
-
-                        <div class="col-md-6">
-                            <label class="text-muted small">Status Proses</label>
-                            <div class="fw-semibold">
-                                <?= htmlspecialchars($promotion['proses_status'] ?? '-') ?>
-                            </div>
+                    <?php if (isset($_GET['status_updated'])): ?>
+                        <div class="alert alert-success alert-dismissible fade show">
+                            Status berjaya dikemaskini.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
+                    <?php endif; ?>
 
-                        <div class="col-md-6">
-                            <label class="text-muted small">Tarikh Semakan</label>
-                            <div class="fw-semibold">
-                                <?= !empty($promotion['review_date'])
-                                    ? date('d/m/Y', strtotime($promotion['review_date']))
-                                    : '-' ?>
-                            </div>
+                    <?php if (isset($_GET['status_error'])): ?>
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            Status gagal dikemaskini. Sila cuba lagi.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
+                    <?php endif; ?>
 
-                        <div class="col-md-6">
-                            <label class="text-muted small">Tarikh Kelulusan</label>
-                            <div class="fw-semibold">
-                                <?= !empty($promotion['approval_date'])
-                                    ? date('d/m/Y', strtotime($promotion['approval_date']))
-                                    : '-' ?>
-                            </div>
+                    <!-- Current Status -->
+                    <div class="mb-4">
+                        <label class="text-muted small">Status Semasa</label>
+                        <div class="mt-1">
+                            <span class="badge bg-primary fs-6">
+                                <?= stride_promotion_status_badge(
+                                    $promotion['proses_status'] ?? 'Belum Diambil Tindakan'
+                                ) ?>
+                            </span>
                         </div>
-
-                        <div class="col-md-6">
-                            <label class="text-muted small">Pelulus</label>
-                            <div class="fw-semibold">
-                                <?= htmlspecialchars($promotion['approval_by'] ?? '-') ?>
-                            </div>
-                        </div>
-
-                        <div class="col-12">
-                            <label class="text-muted small">Catatan</label>
-                            <div class="fw-semibold">
-                                <?= nl2br(htmlspecialchars($promotion['catatan'] ?? '-')) ?>
-                            </div>
-                        </div>
-
                     </div>
+
+                    <hr>
+
+                    <!-- Update Status Form -->
+                    <h6 class="fw-bold mb-3">Kemaskini Status</h6>
+
+                    <form action="process/update_status.php" method="POST">
+
+                        <input type="hidden" name="csrf_token"
+                            value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+                        <input type="hidden" name="promotion_id"
+                            value="<?= (int) $promotion_id ?>">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">
+                                    Status Baharu <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="new_status" class="form-select" required>
+
+                                    <?php
+                                    $statusOptions = [
+                                        'Belum Diambil Tindakan',
+                                        'Dalam Tindakan',
+                                        'Menunggu Tindakan Pihak Berkaitan',
+                                        'Selesai Diuruskan',
+                                        'Tidak Diteruskan'
+                                    ];
+                                    ?>
+
+                                    <?php foreach ($statusOptions as $status): ?>
+                                        <option
+                                            value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>"
+                                            <?= ($promotion['proses_status'] ?? '') === $status ? 'selected' : '' ?>
+                                        >
+                                            <?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold">
+                                    Catatan Tindakan
+                                </label>
+
+                                <textarea
+                                    name="catatan"
+                                    class="form-control"
+                                    rows="2"
+                                    placeholder="Masukkan catatan atau perkembangan tindakan HR..."
+                                ></textarea>
+                            </div>
+
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i>
+                                    Simpan Kemaskini
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                    <hr class="my-4">
+
+                    <!-- Action History -->
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Sejarah Tindakan HR
+                    </h6>
+
+                    <?php if (!empty($actionHistory)): ?>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tarikh</th>
+                                        <th>Status Sebelum</th>
+                                        <th>Status Selepas</th>
+                                        <th>Catatan</th>
+                                        <th>Dikemaskini Oleh</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <?php foreach ($actionHistory as $action): ?>
+
+                                        <tr>
+                                            <td>
+                                                <?= date('d/m/Y H:i', strtotime($action['created_at'])) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= !empty($action['old_status'])
+                                                    ? stride_promotion_status_badge($action['old_status'])
+                                                    : '-' ?>
+                                            </td>
+
+                                            <td>
+                                                
+                                                    <?= stride_promotion_status_badge($action['new_status']) ?>
+                                                
+                                            </td>
+
+                                            <td>
+                                                <?= nl2br(htmlspecialchars($action['catatan'] ?? '-', ENT_QUOTES, 'UTF-8')) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= htmlspecialchars($action['username'] ?? '-', ENT_QUOTES, 'UTF-8') ?>
+                                            </td>
+                                        </tr>
+
+                                    <?php endforeach; ?>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-clock-history fs-2"></i>
+                            <p class="mb-0 mt-2">
+                                Tiada sejarah tindakan HR direkodkan.
+                            </p>
+                        </div>
+
+                    <?php endif; ?>
 
                 </div>
             </div>
+
 
 
 

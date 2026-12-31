@@ -1,6 +1,6 @@
 
-<?php
 
+<?php
 
 // Authentication
 require_once __DIR__ . '/../../auth/auth_check.php';
@@ -8,12 +8,79 @@ require_once __DIR__ . '/../../auth/auth_check.php';
 // Database connection
 require_once __DIR__ . '/../../config/database.php';
 
+require_once __DIR__ . '/../../includes/functions.php';
+
 // Generate CSRF Token
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Get promotion records
+// --------------------------------------------------
+// 1. Dapatkan pilihan untuk dropdown filter
+// --------------------------------------------------
+
+// Senarai gred
+$gradeSql = "
+    SELECT gred_id, gred_code
+    FROM gred
+    ORDER BY gred_code ASC
+";
+$grades = $pdo->query($gradeSql)->fetchAll(PDO::FETCH_ASSOC);
+
+// Senarai bahagian
+$bahagianSql = "
+    SELECT bahagian_id, nama_bahagian
+    FROM bahagian
+    ORDER BY nama_bahagian ASC
+";
+$bahagianList = $pdo->query($bahagianSql)->fetchAll(PDO::FETCH_ASSOC);
+
+// Senarai lokasi penempatan aktif
+$lokasiSql = "
+    SELECT lokasi_penempatan_id, nama_lokasi
+    FROM lokasi_penempatan
+    WHERE status_aktif = 1
+    ORDER BY nama_lokasi ASC
+";
+$lokasiList = $pdo->query($lokasiSql)->fetchAll(PDO::FETCH_ASSOC);
+
+// Senarai status pengurusan kenaikan pangkat
+$statusList = [
+    'Belum Diambil Tindakan',
+    'Dalam Tindakan',
+    'Menunggu Tindakan Pihak Berkaitan',
+    'Selesai Diuruskan',
+    'Tidak Diteruskan'
+];
+
+
+// Senarai tahun berdasarkan tarikh kuat kuasa
+$yearSql = "
+    SELECT DISTINCT YEAR(effective_date) AS tahun
+    FROM staff_promotion_history
+    WHERE is_archived = 0
+      AND effective_date IS NOT NULL
+    ORDER BY tahun DESC
+";
+$yearList = $pdo->query($yearSql)->fetchAll(PDO::FETCH_COLUMN);
+
+
+// --------------------------------------------------
+// 2. Ambil nilai filter daripada URL
+// --------------------------------------------------
+
+$search = trim($_GET['search'] ?? '');
+$filterGrade = $_GET['gred'] ?? '';
+$filterBahagian = $_GET['bahagian'] ?? '';
+$filterLokasi = $_GET['lokasi'] ?? '';
+$filterTahun = $_GET['tahun'] ?? '';
+$filterStatus = $_GET['status'] ?? '';
+
+
+// --------------------------------------------------
+// 3. Bina SQL secara dinamik
+// --------------------------------------------------
+
 $sql = "
     SELECT
         sph.promotion_id,
@@ -24,7 +91,9 @@ $sql = "
         pg.gred_code AS previous_grade,
         ng.gred_code AS new_grade,
         sph.effective_date,
-        sph.proses_status
+        sph.proses_status,
+        b.nama_bahagian,
+        lp.nama_lokasi
 
     FROM staff_promotion_history sph
 
@@ -37,21 +106,95 @@ $sql = "
     LEFT JOIN gred ng
         ON sph.new_grade_id = ng.gred_id
 
+    LEFT JOIN staff_placement sp
+        ON s.staff_id = sp.staff_id
+        AND sp.end_date IS NULL
+
+    LEFT JOIN bahagian b
+        ON sp.bahagian_id = b.bahagian_id
+
+    LEFT JOIN lokasi_penempatan lp
+        ON sp.lokasi_penempatan_id = lp.lokasi_penempatan_id
+
     WHERE sph.is_archived = 0
-
-
-    ORDER BY sph.created_at DESC
 ";
 
+$params = [];
+
+
+// Search nama atau nombor jabatan
+if ($search !== '') {
+    $sql .= "
+        AND (
+            s.full_name LIKE :search_name
+            OR s.no_jabatan LIKE :search_no
+        )
+    ";
+
+    $params[':search_name'] = '%' . $search . '%';
+    $params[':search_no'] = '%' . $search . '%';
+}
+
+
+// Filter gred semasa atau gred baharu
+if ($filterGrade !== '' && ctype_digit((string) $filterGrade)) {
+    $sql .= "
+        AND (
+            sph.previous_grade_id = :grade_previous
+            OR sph.new_grade_id = :grade_new
+        )
+    ";
+
+    $params[':grade_previous'] = (int) $filterGrade;
+    $params[':grade_new'] = (int) $filterGrade;
+}
+
+
+// Filter bahagian
+if ($filterBahagian !== '' && ctype_digit((string) $filterBahagian)) {
+    $sql .= " AND sp.bahagian_id = :bahagian_id";
+    $params[':bahagian_id'] = (int) $filterBahagian;
+}
+
+
+// Filter lokasi penempatan
+if ($filterLokasi !== '' && ctype_digit((string) $filterLokasi)) {
+    $sql .= " AND sp.lokasi_penempatan_id = :lokasi_id";
+    $params[':lokasi_id'] = (int) $filterLokasi;
+}
+
+
+// Filter tahun
+if ($filterTahun !== '' && ctype_digit((string) $filterTahun)) {
+    $sql .= " AND YEAR(sph.effective_date) = :tahun";
+    $params[':tahun'] = (int) $filterTahun;
+}
+
+
+// Filter status
+if ($filterStatus !== '') {
+    $sql .= " AND sph.proses_status = :status";
+    $params[':status'] = $filterStatus;
+}
+
+
+// Susunan rekod terkini
+$sql .= " ORDER BY sph.created_at DESC";
+
+
+// Jalankan query
 $stmt = $pdo->prepare($sql);
-$stmt->execute();
+$stmt->execute($params);
 
 $promotionRecords = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $totalRecords = count($promotionRecords);
 
 
-// Page configuration
+// --------------------------------------------------
+// 4. Page configuration
+// --------------------------------------------------
+
 $pageTitle = 'Pengurusan Kenaikan Pangkat';
 $currentPage = 'promotion';
 
@@ -127,57 +270,153 @@ require_once __DIR__ . '/../../includes/header.php';
                 </div>
             </div>
 
+           
             <!-- Filter Section -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body">
 
-                    <div class="row g-3">
+                    <form method="GET" action="index.php" id="promotionFilterForm">
 
-                        <div class="col-md-2">
-                            <label class="form-label fw-semibold">Gred</label>
-                            <select class="form-select" name="gred">
-                                <option value="">Semua Gred</option>
-                            </select>
+                        <!-- Search -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">
+                                    Carian Pegawai
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="search"
+                                    class="form-control"
+                                    placeholder="Cari nama atau nombor jabatan..."
+                                    value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
+                                >
+                            </div>
+
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-search me-1"></i>
+                                    Cari
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="col-md-2">
-                            <label class="form-label fw-semibold">Bahagian</label>
-                            <select class="form-select" name="bahagian">
-                                <option value="">Semua Bahagian</option>
-                            </select>
+                        <hr>
+
+                        <!-- Filters -->
+                        <div class="row g-3">
+
+                            <!-- Gred -->
+                            <div class="col-md-4 col-lg-2">
+                                <label class="form-label fw-semibold">Gred</label>
+
+                                <select name="gred" class="form-select"  onchange="this.form.submit()">
+                                    <option value="">Semua Gred</option>
+
+                                    <?php foreach ($grades as $grade): ?>
+                                        <option
+                                            value="<?= (int) $grade['gred_id'] ?>"
+                                            <?= (string) $filterGrade === (string) $grade['gred_id'] ? 'selected' : '' ?>
+                                        >
+                                            <?= htmlspecialchars($grade['gred_code'], ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <!-- Bahagian -->
+                            <div class="col-md-4 col-lg-3">
+                                <label class="form-label fw-semibold">Bahagian</label>
+
+                                <select name="bahagian" class="form-select"  onchange="this.form.submit()">
+                                    <option value="">Semua Bahagian</option>
+
+                                    <?php foreach ($bahagianList as $bahagian): ?>
+                                        <option
+                                            value="<?= (int) $bahagian['bahagian_id'] ?>"
+                                            <?= (string) $filterBahagian === (string) $bahagian['bahagian_id'] ? 'selected' : '' ?>
+                                        >
+                                            <?= htmlspecialchars($bahagian['nama_bahagian'], ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <!-- Lokasi Penempatan -->
+                            <div class="col-md-4 col-lg-3">
+                                <label class="form-label fw-semibold">
+                                    Lokasi Penempatan
+                                </label>
+
+                                <select name="lokasi" class="form-select"  onchange="this.form.submit()">
+                                    <option value="">Semua Lokasi</option>
+
+                                    <?php foreach ($lokasiList as $lokasi): ?>
+                                        <option
+                                            value="<?= (int) $lokasi['lokasi_penempatan_id'] ?>"
+                                            <?= (string) $filterLokasi === (string) $lokasi['lokasi_penempatan_id'] ? 'selected' : '' ?>
+                                        >
+                                            <?= htmlspecialchars($lokasi['nama_lokasi'], ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <!-- Tahun -->
+                            <div class="col-md-4 col-lg-2">
+                                <label class="form-label fw-semibold">Tahun</label>
+
+                                <select name="tahun" class="form-select"  onchange="this.form.submit()">
+                                    <option value="">Semua Tahun</option>
+
+                                    <?php foreach ($yearList as $year): ?>
+                                        <option
+                                            value="<?= (int) $year ?>"
+                                            <?= (string) $filterTahun === (string) $year ? 'selected' : '' ?>
+                                        >
+                                            <?= (int) $year ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-4 col-lg-2">
+                                <label class="form-label fw-semibold">Status</label>
+
+                                <select name="status" class="form-select"  onchange="this.form.submit()">
+                                    <option value="">Semua Status</option>
+
+                                    <?php foreach ($statusList as $status): ?>
+                                        <option
+                                            value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>"
+                                            <?= $filterStatus === $status ? 'selected' : '' ?>
+                                        >
+                                            <?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
                         </div>
 
-                        <div class="col-md-2">
-                            <label class="form-label fw-semibold">Cawangan</label>
-                            <select class="form-select" name="cawangan">
-                                <option value="">Semua Cawangan</option>
-                            </select>
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+
+                            <a href="index.php" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Reset
+                            </a>
+
+                            
+
                         </div>
 
-                        <div class="col-md-2">
-                            <label class="form-label fw-semibold">Tahun</label>
-                            <select class="form-select" name="tahun">
-                                <option value="">Semua Tahun</option>
-                            </select>
-                        </div>
+                    </form>
 
-                        <div class="col-md-2">
-                            <label class="form-label fw-semibold">Status</label>
-                            <select class="form-select" name="status">
-                                <option value="">Semua Status</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button type="button" class="btn btn-primary w-100">
-                                <i class="bi bi-search me-1"></i>
-                                Cari
-                            </button>
-                        </div>
-
-                    </div>
                 </div>
             </div>
+
 
 
             <!-- Promotion List Table -->
@@ -250,7 +489,7 @@ require_once __DIR__ . '/../../includes/header.php';
                                             </td>
 
                                             <td>
-                                                <?= htmlspecialchars($record['proses_status'] ?? '-', ENT_QUOTES, 'UTF-8') ?>
+                                                <?= stride_promotion_status_badge($record['proses_status'] ?? '') ?>
                                             </td>
 
                                             <td>
@@ -366,5 +605,24 @@ require_once __DIR__ . '/../../includes/header.php';
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput = document.querySelector('input[name="search"]');
+    const filterForm = document.getElementById('promotionFilterForm');
+
+    let searchTimeout;
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimeout);
+
+        searchTimeout = setTimeout(function () {
+            filterForm.submit();
+        }, 600);
+    });
+
+});
+</script>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>

@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . '/../../auth/auth_check.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/functions.php';
 
 // Generate CSRF Token
 if (empty($_SESSION['csrf_token'])) {

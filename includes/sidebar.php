@@ -5,7 +5,12 @@ $currentPage = $currentPage ?? 'dashboard';
 
 // Pages that should keep their submenu expanded
 $staffPages = ['staff', 'staff-profile', 'staff-create', 'staff-programs'];
-$promotionPages = ['promotion'];
+$promotionPages = [
+    'promotion',
+    'promotion-eligibility',
+    'promotion-eligibility-view',
+    'promotion-actions'
+];
 $retirementPages = ['retirement'];
 $auditPages = ['audit'];
 
@@ -110,15 +115,33 @@ $auditPages = ['audit'];
                 </button>
             </div>
 
+            
             <ul class="sidebar-submenu collapse <?= in_array($currentPage, $promotionPages, true) ? 'show' : '' ?>"
                 id="promotionSubmenu">
+
                 <li>
                     <a href="<?= $baseUrl ?>/modules/promotion/index.php"
-                       class="<?= $currentPage === 'promotion' ? 'active' : '' ?>">
+                    class="<?= $currentPage === 'promotion' ? 'active' : '' ?>">
                         Senarai Kenaikan Pangkat
                     </a>
                 </li>
+
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/promotion/eligibility/index.php"
+                    class="<?= $currentPage === 'promotion-eligibility' ? 'active' : '' ?>">
+                        Pemantauan Kelayakan
+                    </a>
+                </li>
+
+                <li>
+                    <a href="<?= $baseUrl ?>/modules/promotion/actions/index.php"
+                    class="<?= $currentPage === 'promotion-actions' ? 'active' : '' ?>">
+                        Rekod Tindakan HR
+                    </a>
+                </li>
+
             </ul>
+
         </li>
 
         <!-- Pegawai Bersara -->
